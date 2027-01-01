@@ -188,10 +188,12 @@ public class EngineTests
     {
         var token = TestContext.Current.CancellationToken;
         using var store = new SqliteStore(":memory:");
-        Assert.True(Subnet.TryParse("240.0.0.0/30", out var subnet));
+        // Multicast addresses for documentation. The system itself refuses TCP connections to them. With other unused addresses,
+        // a router on the way may refuse the connection, which counts as an answer.
+        Assert.True(Subnet.TryParse("233.252.0.0/30", out var subnet));
         var engine = new ScanEngine(new FakePlatform(), store);
         engine.Open(LocalNetwork.Behind("Office", subnet));
-        store.Save(new Device { Id = "a", NetworkId = engine.NetworkId, Ip = "240.0.0.1", Online = true });
+        store.Save(new Device { Id = "a", NetworkId = engine.NetworkId, Ip = "233.252.0.1", Online = true });
         engine.Open(LocalNetwork.Behind("Office", subnet));
         await Assert.ThrowsAsync<InvalidOperationException>(() => engine.DiscoverAsync(token));
         Assert.True((await engine.GetDevicesAsync(token)).Single().Online);
