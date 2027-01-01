@@ -1,6 +1,6 @@
 # Test results
 
-Date: 2026-12-23. Milestone 0 has its own file: [m0-results.md](m0-results.md).
+Date: 2026-12-23, with additions from 2027-01-01.
 
 ## Passed
 
@@ -13,6 +13,8 @@ Date: 2026-12-23. Milestone 0 has its own file: [m0-results.md](m0-results.md).
 | Port scan on Windows | Standard profile on 127.0.0.1 in 4.1 s |
 | DNS, WHOIS, traceroute, Wi-Fi list, router check on Windows | Ran on a real network with plausible results |
 | Vendor list update | 40,775 vendors downloaded from the IEEE |
+| MAC addresses on Windows | `SendARP` returns them without administrator rights |
+| Start on Android | Android 11 and Android 17 |
 | PDF report | Created on Windows and looked at |
 | Windows packages | App and agent start without an installed SDK. The agent refuses requests without a token and closes its data folder to other accounts. |
 
@@ -22,7 +24,7 @@ Date: 2026-12-23. Milestone 0 has its own file: [m0-results.md](m0-results.md).
 |---|---|
 | Most functions on an Android phone | Only the start and the device search were tried, see the end of this file |
 | Search of a real network behind a VPN or in another VLAN | Tested only against addresses of this computer |
-| Local network permission on Android 17 | No such phone available |
+| Local network permission on Android 17 | Not run, see the end of this file |
 | Search of a full /24 network in under 60 s on Android | Not measured |
 | MAC addresses on Android | The rules of the test phone allow it for apps that declare API 29. Not yet seen in the app. |
 | Port results compared with Nmap | Nmap is not installed |
@@ -41,3 +43,13 @@ A Xiaomi phone with Android 11. `adb install` was refused with `INSTALL_FAILED_U
 to the phone and installed by hand. The app started and found devices. Devices appeared only when the search had
 ended; this is fixed, and covered by a test. The time of a full search and the other functions have not been recorded
 on the phone yet.
+
+## Local network permission on Android 17
+
+Android 17 asks for this permission only if an app targets API 37. The app targets API 29, so it has access without
+asking. To test the permission anyway, build a variant:
+
+1. Install `platforms;android-37.0` from the Android SDK and copy it to `platforms\android-37`.
+2. Build `src\NetworkScanner.Android` with `-p:TargetApi37=true`. .NET 10 does not officially support API 37, so it warns
+   with XA1008.
+3. Install it, then run it once with the permission allowed and once with it refused.

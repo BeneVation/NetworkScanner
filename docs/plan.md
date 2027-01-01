@@ -1,7 +1,7 @@
 # NetworkScanner: Implementation Plan
 
 Status: milestones 1 to 5 built, 2026-12-23. "Built" does not mean that a milestone's "Done when" test has passed;
-see [docs/test-results.md](docs/test-results.md).
+see [test-results.md](test-results.md).
 
 | Milestone | Built | Missing |
 |---|---|---|
@@ -344,11 +344,3 @@ Work can start with the defaults below.
 | Which router should be supported first? | **Decided: OPNsense.** Its API should also be used to read the ARP table and DHCP leases, because they give names and MAC addresses for all VLANs, which a scan from another VLAN cannot see. | M6 |
 | Self-hosted hub or hosted cloud? | Self-hosted | M7 |
 | Is iOS really required? | **Decided: no** | M7 |
-
-## 12. First steps
-
-1. Install the toolchain and create the repository and solution.
-2. Run the four M0 prototypes on a real Android phone and a Windows PC.
-3. Record the results and confirm the UI choice.
-4. Build the discovery pipeline in `Core` with the Windows adapter and a simple device list.
-5. Add the connect port scan, then the Android adapter.

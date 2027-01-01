@@ -72,7 +72,7 @@ Then tap **Find devices**. A network with 254 addresses took about 8 seconds in 
 - Networks behind a router or VPN can be added under **More**, **Network**. MAC addresses and vendors do not cross a
   router, so they are missing there.
 - This is an early version. Blocking devices and managing several sites are planned, but not built. See the
-  [plan](implementationplan.md) and [what has been tested](docs/test-results.md).
+  [plan](docs/plan.md) and [what has been tested](docs/test-results.md).
 
 ## Your data stays yours
 
@@ -95,7 +95,6 @@ dotnet test tests\NetworkScanner.Core.Tests
 dotnet test tests\NetworkScanner.Integration.Tests       # starts an agent on 127.0.0.1:18443 and opens every page
 dotnet run --project src\NetworkScanner.Desktop          # Windows app
 dotnet run --project src\NetworkScanner.Agent            # agent in the console
-dotnet run --project prototypes\ProbeCli -- find         # scan engine in the console; without arguments it lists its commands
 .\deploy\package.ps1                                     # everything that can be installed, into "artifacts"
 ```
 
@@ -148,7 +147,8 @@ Keep the key file private and keep a backup. Whoever has it can sign updates for
 <details>
 <summary>Data files and pictures</summary>
 
-- `data\update-data.py` turns the vendor list (IEEE) and the port names (IANA) into the built-in lists.
+- The folder `data` is built into the programs. `data\update-data.py` makes its two lists from the vendor list (IEEE)
+  and the port names (IANA).
 - `data\fingerprints.json` holds the rules for device types. Edit it to teach the scanner new devices.
 - Set `NS_SHOTS` to a folder to get a picture of every page from the integration tests. The pictures above come from
   there.

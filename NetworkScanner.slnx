@@ -15,7 +15,4 @@
     <Project Path="tests/NetworkScanner.Core.Tests/NetworkScanner.Core.Tests.csproj" />
     <Project Path="tests/NetworkScanner.Integration.Tests/NetworkScanner.Integration.Tests.csproj" />
   </Folder>
-  <Folder Name="/prototypes/">
-    <Project Path="prototypes/ProbeCli/ProbeCli.csproj" />
-  </Folder>
 </Solution>
