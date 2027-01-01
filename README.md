@@ -71,8 +71,8 @@ Then tap **Find devices**. A network with 254 addresses took about 8 seconds in 
 - Port scans use TCP. UDP ports are not checked.
 - Networks behind a router or VPN can be added under **More**, **Network**. MAC addresses and vendors do not cross a
   router, so they are missing there.
-- This is an early version. Blocking devices and managing several sites are planned, but not built. See the
-  [plan](docs/plan.md) and [what has been tested](docs/test-results.md).
+- Blocking devices and managing several sites are planned, but not built. See the [roadmap](docs/roadmap.md) and
+  [what has been tested](docs/test-results.md).
 
 ## Your data stays yours
 
@@ -130,8 +130,8 @@ The workflow **Release** builds all packages on GitHub:
 - **Release:** push a tag of the form `v1.2.3`. The files appear under **Releases**, and the programs show that version.
 
 ```powershell
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.2.3
+git push origin v1.2.3
 ```
 
 Android installs an update only if it is signed with the same key as the installed app. Store your key once as the
