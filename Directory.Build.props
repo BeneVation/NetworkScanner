@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
+    <!-- For builds on your own computer. A release takes its version from the tag, see .github/workflows/release.yml. -->
+    <Version>0.1.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

@@ -8,7 +8,7 @@ Date: 2026-12-22
 |---|---|
 | Toolchain installed | Done |
 | Git repository, solution, formatting rules | Done |
-| CI build | Written, not yet run |
+| CI build | Passed on GitHub on 2027-01-01 |
 | Avalonia app starts on Windows | Passed |
 | Avalonia app starts on a physical Android phone | Passed on 2026-12-23, Android 11 |
 | Ping, TCP connect, mDNS and multicast lock on Android | The device search works; the single probes were not recorded |

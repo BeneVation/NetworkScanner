@@ -31,7 +31,7 @@ Date: 2026-12-23. Milestone 0 has its own file: [m0-results.md](m0-results.md).
 | Speed test against a public server | Not run, to avoid the traffic |
 | Wake-on-LAN with a sleeping computer | Not run |
 | `install-agent.ps1` | Only its syntax is checked. It needs administrator rights. |
-| Agent on Linux, on a Raspberry Pi and in Docker | It compiles; no Linux computer was available. The CI file contains the steps but has not run yet. |
+| Agent on Linux, on a Raspberry Pi and in Docker | On GitHub it passes the tests on Linux, and the Docker image starts. It has not run for longer, or on a Raspberry Pi. |
 | Agent for 7 days without a crash | Not run |
 | Alarm for real ARP spoofing and a real unknown access point | Checked only with made-up data |
 

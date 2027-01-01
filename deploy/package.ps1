@@ -1,16 +1,22 @@
 # Builds everything that can be installed and puts it into the folder "artifacts".
-# Usage, from the repository root:  . .\env.ps1;  .\deploy\package.ps1 [-Only Desktop,AgentWindows,AgentLinux,Android]
-param([ValidateSet('Desktop', 'AgentWindows', 'AgentLinux', 'Android')][string[]]$Only = @('Desktop', 'AgentWindows', 'AgentLinux', 'Android'))
+# Usage, from the repository root:  . .\env.ps1;  .\deploy\package.ps1 [-Only Desktop,AgentWindows,AgentLinux,Android] [-Version 1.2.3]
+param(
+    [ValidateSet('Desktop', 'AgentWindows', 'AgentLinux', 'Android')][string[]]$Only = @('Desktop', 'AgentWindows', 'AgentLinux', 'Android'),
+    [ValidatePattern('^\d+\.\d{1,2}\.\d{1,2}$')][string]$Version)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $out = Join-Path $root 'artifacts'
 New-Item -ItemType Directory -Force $out | Out-Null
 
+# Without -Version, Directory.Build.props decides.
+$common = @('-c', 'Release', '--nologo', '-v', 'quiet')
+if ($Version) { $common += "-p:Version=$Version" }
+
 function Publish([string]$project, [string]$name, [string[]]$options) {
     $folder = Join-Path $out $name
     if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
-    dotnet publish (Join-Path $root "src\$project") -c Release -o $folder --nologo -v quiet @options
+    dotnet publish (Join-Path $root "src\$project") -o $folder @common @options
     if ($LASTEXITCODE -ne 0) { throw "$name could not be built." }
     $folder
 }
@@ -37,7 +43,7 @@ if ($Only -contains 'AgentLinux') {
 }
 
 if ($Only -contains 'Android') {
-    dotnet publish (Join-Path $root 'src\NetworkScanner.Android') -c Release -f net10.0-android --nologo -v quiet
+    dotnet publish (Join-Path $root 'src\NetworkScanner.Android') -f net10.0-android @common
     if ($LASTEXITCODE -ne 0) { throw 'The Android app could not be built.' }
     Copy-Item (Join-Path $root 'src\NetworkScanner.Android\bin\Release\net10.0-android\publish\com.networkscanner.app-Signed.apk') (Join-Path $out 'NetworkScanner.apk')
 }

@@ -38,6 +38,11 @@ public class UiTests
             var view = new MainView { DataContext = model };
             var window = new Window { Content = view, Width = 390, Height = 800 };
             window.Show();
+            if (shots is not null)
+            {
+                window.SetRenderScaling(2);
+            }
+
             var problems = new List<string>();
 
             void Shot(string name)
@@ -126,7 +131,7 @@ public class UiTests
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(model.RemoteNetworks);
             Assert.Equal(Network, model.Network);
-            Assert.Equal(5, model.Devices.Count);
+            Assert.Equal(10, model.Devices.Count);
 
             Assert.Empty(problems);
             window.Close();
@@ -147,35 +152,51 @@ public class UiTests
         using var store = new SqliteStore(Path.Combine(folder, "networkscanner.db"));
         var engine = new ScanEngine(new FakePlatform(), store);
         engine.Open(Network);
-        void Add(string id, int ip, string name, string type, string vendor, bool online = true, bool isNew = false, params PortResult[] ports) => store.Save(new Device
-        {
-            Id = id,
-            NetworkId = engine.NetworkId,
-            Ip = $"192.168.1.{ip}",
-            FoundName = name,
-            FoundType = type,
-            Vendor = vendor,
-            Confidence = 91,
-            Mac = $"00:11:32:A8:19:{ip:X2}",
-            Evidence = [$"Vendor is {vendor}"],
-            Online = online,
-            IsNew = isNew,
-            FirstSeen = DateTimeOffset.Now.AddHours(-3),
-            LastSeen = DateTimeOffset.Now,
-            Ports = [.. ports],
-            PortsScannedAt = ports.Length > 0 ? DateTimeOffset.Now : null,
-            PortProfile = "Quick",
-            PortsClosed = 110,
-            IsGateway = ip == 1,
-        });
-        Add("router", 1, "Home router", "Router", "AVM", ports: [new(53, "DNS", "", false), new(443, "HTTPS", "TLS 1.3", false)]);
-        Add("nas", 20, "NAS", "Network storage", "Synology", ports: [new(22, "SSH", "OpenSSH 8.2", false), new(5000, "HTTP", "Admin page, nginx", true)]);
-        Add("tv", 50, "Living room TV", "TV", "Samsung");
-        Add("console", 60, "Game console", "Game console", "Nintendo", online: false);
-        Add("cam", 117, "", "Camera", "Hikvision", isNew: true);
+        void Add(string id, int ip, string name, string type, string vendor, string mac, int confidence, string[] evidence,
+            bool online = true, bool isNew = false, params PortResult[] ports) => store.Save(new Device
+            {
+                Id = id,
+                NetworkId = engine.NetworkId,
+                Ip = $"192.168.1.{ip}",
+                FoundName = name,
+                FoundType = type,
+                Vendor = vendor,
+                Confidence = confidence,
+                Mac = $"{mac}:A8:19:{ip:X2}",
+                Evidence = [.. evidence],
+                Online = online,
+                IsNew = isNew,
+                FirstSeen = DateTimeOffset.Now.AddHours(-3),
+                LastSeen = DateTimeOffset.Now,
+                Ports = [.. ports],
+                PortsScannedAt = ports.Length > 0 ? DateTimeOffset.Now : null,
+                PortProfile = "Quick",
+                PortsClosed = 111 - ports.Length,
+                IsGateway = ip == 1,
+            });
+
+        // Made-up devices. The pictures in README.md show them too.
+        Add("router", 1, "Home router", "Router", "AVM", "3C:A6:2F", 95, ["Is the default gateway"], ports: [new(53, "DNS", "", false), new(443, "HTTPS", "TLS 1.3", false)]);
+        Add("pi", 10, "Raspberry Pi", "Computer", "Raspberry Pi", "D8:3A:DD", 88, ["SSH is open"], ports: [new(22, "SSH", "OpenSSH 10.0", false)]);
+        Add("nas", 20, "NAS", "Network storage", "Synology", "00:11:32", 96, ["Vendor makes network storage"], ports:
+        [
+            new(22, "SSH", "OpenSSH 8.2", false), new(80, "HTTP", "nginx", true), new(443, "HTTPS", "TLS 1.3", false),
+            new(445, "SMB file sharing", "", false), new(5000, "HTTP", "Admin page, nginx", true),
+        ]);
+        Add("pc", 31, "Office PC", "Computer", "Intel", "A4:C3:F0", 94, ["Windows file sharing ports are open"]);
+        Add("phone", 42, "Alex's phone", "Phone", "Samsung", "8C:79:F5", 85, ["The name says Android phone"]);
+        Add("tv", 50, "Living room TV", "TV", "Samsung", "8C:79:F5", 93, ["mDNS offers video playback"]);
+        Add("speaker", 52, "Kitchen speaker", "Speaker", "Sonos", "48:A6:B8", 99, ["Vendor is Sonos"]);
+        Add("console", 60, "Game console", "Game console", "Nintendo", "94:58:CB", 78, ["Vendor is Nintendo"], online: false);
+        Add("printer", 70, "Printer", "Printer", "Brother", "00:80:77", 98, ["A print port is open"], ports: [new(631, "IPP", "", false), new(9100, "Raw printing", "", true)]);
+        Add("cam", 117, "", "Camera", "Hikvision", "BC:AD:28", 97, ["Answers ONVIF discovery", "A video stream port is open", "Vendor makes cameras"], isNew: true);
+        store.AddEvent(engine.NetworkId, EventKinds.Left, "Game console left", "No answer in four searches", "console", false);
+        store.AddEvent(engine.NetworkId, EventKinds.Joined, "Kitchen speaker joined", "192.168.1.52", "speaker", false);
         store.AddEvent(engine.NetworkId, EventKinds.Joined, "Unknown camera joined", "New device, 192.168.1.117", "cam", true);
-        store.AddEvent(engine.NetworkId, EventKinds.Left, "Game console left", "No answer since 21:40", "console", false);
-        store.AddMeasurement(new Measurement(DateTimeOffset.Now.AddDays(-1), 212, 41, 14, 2));
-        store.AddMeasurement(new Measurement(DateTimeOffset.Now, 97, 40, 15, 2));
+        double[] downloads = [212, 198, 224, 187, 97, 205, 231, 236];
+        for (var i = 0; i < downloads.Length; i++)
+        {
+            store.AddMeasurement(new Measurement(DateTimeOffset.Now.AddDays(i + 1 - downloads.Length), downloads[i], 41, 14, 2));
+        }
     }
 }

@@ -3,7 +3,7 @@ using Avalonia.Media;
 
 namespace NetworkScanner.Views;
 
-/// <summary>Line icons on a 24 x 24 grid, the same as in docs/clickdummy.</summary>
+/// <summary>Line icons on a 24 x 24 grid.</summary>
 public static class Icons
 {
     private static readonly Dictionary<string, string> Paths = new()

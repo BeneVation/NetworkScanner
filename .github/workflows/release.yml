@@ -1,10 +1,10 @@
 name: Release
-# Builds everything that can be installed. Start it by hand for a test build, or push a tag such as v0.2 to publish a
-# release with the files attached.
+# Builds everything that can be installed. Start it by hand for a test build, or push a tag such as v0.2.0 to publish a
+# release with the files attached. The tag is also the version of the programs.
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
 permissions:
   contents: write
 jobs:
@@ -14,14 +14,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-      - uses: actions/setup-java@v6
-        with:
-          distribution: microsoft
-          java-version: '21'
-      - run: dotnet workload install android
 
       # Android installs an update only if it is signed with the same key as the installed app.
       - name: Use the signing key from the repository secrets
@@ -39,7 +31,20 @@ jobs:
               '::warning::No secret ANDROID_KEYSTORE. This APK has a throwaway key and cannot update an installed app.'
           }
 
-      - run: .\deploy\package.ps1
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: '21'
+      - run: dotnet workload install android
+
+      - name: Build the packages
+        run: |
+          $options = @{}
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $options.Version = $env:GITHUB_REF_NAME.TrimStart('v') }
+          .\deploy\package.ps1 @options
       - uses: actions/upload-artifact@v7
         with:
           name: packages
