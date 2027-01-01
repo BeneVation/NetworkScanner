@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetworkScanner.ViewModels"
+             xmlns:v="using:NetworkScanner.Views"
+             x:Class="NetworkScanner.Views.TouchButton"
+             x:DataType="vm:ButtonBlock">
+  <Button Theme="{StaticResource Flat}" Classes="fill" Classes.primary="{Binding IsPrimary}" Classes.danger="{Binding IsDanger}" Command="{Binding Command}">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Path Classes="icon" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}" Data="{Binding Icon, Converter={x:Static v:Icons.Converter}}" />
+      <TextBlock Text="{Binding Text}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+    </StackPanel>
+  </Button>
+</UserControl>

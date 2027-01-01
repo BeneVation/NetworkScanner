@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" role="img" aria-label="NetworkScanner">
+  <!-- Source of the app icon. The Android drawables ic_launcher_* and NetworkScanner.UI/Assets/icon.ico show the same shapes. -->
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#0B1F4B"/>
+  <path d="M63.500 63.500 74 74" stroke="#FFF" stroke-width="7.500" stroke-linecap="round"/>
+  <circle cx="48.500" cy="48.500" r="19.500" fill="#1C4FD6" stroke="#FFF" stroke-width="4.500"/>
+  <path d="M48.500 48.500 56 41M48.500 48.500 51.300 58.800M48.500 48.500 38.200 45.700" stroke="#C5D0EE" stroke-width="2.200" stroke-linecap="round"/>
+  <g fill="#FFF"><circle cx="48.500" cy="48.500" r="3.600"/><circle cx="51.300" cy="58.800" r="2.900"/><circle cx="38.200" cy="45.700" r="2.900"/></g>
+  <circle cx="56" cy="41" r="4.600" fill="#FF3D7F"/>
+</svg>

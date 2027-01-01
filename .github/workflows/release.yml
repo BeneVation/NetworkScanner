@@ -1,0 +1,56 @@
+name: Release
+# Builds everything that can be installed. Start it by hand for a test build, or push a tag such as v0.2 to publish a
+# release with the files attached.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  packages:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: '21'
+      - run: dotnet workload install android
+
+      # Android installs an update only if it is signed with the same key as the installed app.
+      - name: Use the signing key from the repository secrets
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if ($env:ANDROID_KEYSTORE) {
+              $folder = New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Xamarin\Mono for Android"
+              [IO.File]::WriteAllBytes("$folder\debug.keystore", [Convert]::FromBase64String($env:ANDROID_KEYSTORE))
+          }
+          elseif ($env:GITHUB_REF_TYPE -eq 'tag') {
+              throw 'A release needs the secret ANDROID_KEYSTORE, see README.md.'
+          }
+          else {
+              '::warning::No secret ANDROID_KEYSTORE. This APK has a throwaway key and cannot update an installed app.'
+          }
+
+      - run: .\deploy\package.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          if-no-files-found: error
+          path: |
+            artifacts/*.zip
+            artifacts/*.tar.gz
+            artifacts/*.apk
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME --verify-tag --generate-notes (Get-ChildItem artifacts -File).FullName

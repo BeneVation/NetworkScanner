@@ -1,0 +1,40 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NetworkScanner.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Band">#0B1F4B</SolidColorBrush>
+          <SolidColorBrush x:Key="Ground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#0B1530</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#525D7A</SolidColorBrush>
+          <SolidColorBrush x:Key="Line">#D9DEEA</SolidColorBrush>
+          <SolidColorBrush x:Key="Soft">#EEF1F8</SolidColorBrush>
+          <SolidColorBrush x:Key="Blue">#1C4FD6</SolidColorBrush>
+          <SolidColorBrush x:Key="Hot">#C00C4C</SolidColorBrush>
+          <SolidColorBrush x:Key="HotSoft">#FDE8EF</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Band">#0C1D4A</SolidColorBrush>
+          <SolidColorBrush x:Key="Ground">#070F26</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#EEF2FF</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#A7B1CE</SolidColorBrush>
+          <SolidColorBrush x:Key="Line">#25325C</SolidColorBrush>
+          <SolidColorBrush x:Key="Soft">#121E45</SolidColorBrush>
+          <SolidColorBrush x:Key="Blue">#86A9FF</SolidColorBrush>
+          <SolidColorBrush x:Key="Hot">#FF75A3</SolidColorBrush>
+          <SolidColorBrush x:Key="HotSoft">#3A1034</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="Act">#D60F56</SolidColorBrush>
+      <SolidColorBrush x:Key="BandMuted">#C5D0EE</SolidColorBrush>
+      <SolidColorBrush x:Key="BandSoft">#1E3569</SolidColorBrush>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <Fluent2Theme />
+    <StyleInclude Source="/Views/Styles.axaml" />
+  </Application.Styles>
+</Application>

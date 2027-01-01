@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For themed icons: Android uses only the shape and chooses the colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:pathData="M63.5,63.5L74,74"
+      android:strokeColor="#FFFFFF" android:strokeWidth="7.5" android:strokeLineCap="round" />
+  <path android:pathData="M29,48.5a19.5,19.5 0 1,0 39,0a19.5,19.5 0 1,0 -39,0z"
+      android:strokeColor="#FFFFFF" android:strokeWidth="4.5" />
+  <path android:pathData="M48.5,48.5L56,41M48.5,48.5L51.3,58.8M48.5,48.5L38.2,45.7"
+      android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" />
+  <path android:pathData="M44.9,48.5a3.6,3.6 0 1,0 7.2,0a3.6,3.6 0 1,0 -7.2,0zM48.4,58.8a2.9,2.9 0 1,0 5.8,0a2.9,2.9 0 1,0 -5.8,0zM35.3,45.7a2.9,2.9 0 1,0 5.8,0a2.9,2.9 0 1,0 -5.8,0z"
+      android:fillColor="#FFFFFF" />
+  <path android:pathData="M51.4,41a4.6,4.6 0 1,0 9.2,0a4.6,4.6 0 1,0 -9.2,0z"
+      android:fillColor="#FFFFFF" />
+</vector>

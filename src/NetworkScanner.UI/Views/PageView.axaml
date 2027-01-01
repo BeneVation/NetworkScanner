@@ -1,0 +1,242 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetworkScanner.ViewModels"
+             xmlns:core="using:NetworkScanner.Core"
+             xmlns:v="using:NetworkScanner.Views"
+             x:Class="NetworkScanner.Views.PageView"
+             x:DataType="vm:Page">
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="vm:HeadingBlock">
+      <TextBlock Classes="strong" Text="{Binding Text}" Foreground="{DynamicResource Muted}" FontSize="15" Margin="16,18,16,4" />
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:ParagraphBlock">
+      <TextBlock Classes.small="{Binding Small}" Text="{Binding Text}" Margin="16,10" LineHeight="23" />
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:RowBlock">
+      <Button Theme="{StaticResource Flat}" Classes="row" Classes.current="{Binding Current}" Command="{Binding Command}"
+              IsEnabled="{Binding Command, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
+          <Border Classes="tile" Classes.hot="{Binding Hot}">
+            <Path Classes="icon" Data="{Binding Icon, Converter={x:Static v:Icons.Converter}}" HorizontalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Classes="strong" Text="{Binding Title}" />
+            <TextBlock Classes="small" Text="{Binding Detail}" />
+          </StackPanel>
+          <TextBlock Grid.Column="2" Classes="small" Classes.hot="{Binding Hot}" Text="{Binding End}" MaxWidth="120" TextAlignment="Right" VerticalAlignment="Center" />
+          <Panel Grid.Column="3" VerticalAlignment="Center">
+            <Path Classes="icon" IsVisible="{Binding ShowChevron}" Data="{Binding Source=next, Converter={x:Static v:Icons.Converter}}" Opacity="0.6" />
+            <Border Classes="box" Classes.on="{Binding Checked, FallbackValue=False, TargetNullValue=False}" IsVisible="{Binding ShowCheck}">
+              <Path Classes="icon" Data="{Binding Source=check, Converter={x:Static v:Icons.Converter}}" />
+            </Border>
+          </Panel>
+        </Grid>
+      </Button>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:OptionBlock">
+      <Button Theme="{StaticResource Flat}" Classes="option" Classes.on="{Binding Selected}" Command="{Binding Command}" Margin="16,5">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <StackPanel>
+            <TextBlock Classes="strong" Text="{Binding Title}" />
+            <TextBlock Classes="small" Text="{Binding Detail}" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="box" Classes.on="{Binding Selected}">
+            <Path Classes="icon" Data="{Binding Source=check, Converter={x:Static v:Icons.Converter}}" />
+          </Border>
+        </Grid>
+      </Button>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:ToggleBlock">
+      <Button Theme="{StaticResource Flat}" Classes="row" Command="{Binding Command}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <StackPanel>
+            <TextBlock Classes="strong" Text="{Binding Title}" />
+            <TextBlock Classes="small" Text="{Binding Detail}" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="switch" Classes.on="{Binding Value}"><Ellipse /></Border>
+        </Grid>
+      </Button>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:ButtonBlock">
+      <v:TouchButton Margin="16,6" />
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:ButtonsBlock">
+      <ItemsControl ItemsSource="{Binding Buttons}" Margin="12,8">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ButtonBlock"><v:TouchButton Margin="4,0" /></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:NoteBlock">
+      <Border Classes="note" Classes.hot="{Binding Hot}" Margin="16,8">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Path Classes="icon noteicon" VerticalAlignment="Top" Data="{Binding Icon, Converter={x:Static v:Icons.Converter}}" />
+          <StackPanel Grid.Column="1" Spacing="12">
+            <TextBlock Text="{Binding Text}" FontSize="15" LineHeight="22" />
+            <ItemsControl ItemsSource="{Binding Buttons}" IsVisible="{Binding HasButtons}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ButtonBlock"><v:TouchButton Margin="0,0,8,0" /></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:FieldBlock">
+      <StackPanel Margin="16,8" Spacing="6">
+        <TextBlock x:Name="Label" Classes="strong" Text="{Binding Label}" FontSize="15" />
+        <TextBox Text="{Binding Value}" PlaceholderText="{Binding Placeholder}" PasswordChar="{Binding PasswordChar}" MinHeight="{Binding MinHeight}"
+                 AcceptsReturn="{Binding Multiline}" AutomationProperties.LabeledBy="{Binding #Label}" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:SearchBlock">
+      <Grid ColumnDefinitions="*,Auto" Margin="16,14,16,8">
+        <TextBox Text="{Binding Value}" PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{Binding Placeholder}" />
+        <v:TouchButton Grid.Column="1" DataContext="{Binding Button}" IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}" MinWidth="88" Margin="10,0,0,0" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:SegmentsBlock">
+      <Panel>
+        <ScrollViewer IsVisible="{Binding Chips}" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,4">
+          <ItemsControl ItemsSource="{Binding Segments}" Margin="16,0">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:Segment">
+                <Button Theme="{StaticResource Flat}" Classes="chip" Classes.on="{Binding Selected}" Command="{Binding Command}">
+                  <TextBlock Text="{Binding Text}" TextWrapping="NoWrap" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <Border IsVisible="{Binding !Chips}" Background="{DynamicResource Soft}" CornerRadius="14" Padding="4" Margin="16,8">
+          <ItemsControl ItemsSource="{Binding Segments}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:Segment">
+                <Button Theme="{StaticResource Flat}" Classes="segment" Classes.on="{Binding Selected}" Command="{Binding Command}">
+                  <TextBlock Text="{Binding Text}" TextWrapping="NoWrap" />
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </Panel>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:FactsBlock">
+      <ItemsControl ItemsSource="{Binding Lines}" Margin="16,8">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="core:LookupLine">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,12">
+              <Grid ColumnDefinitions="120,*" ColumnSpacing="8">
+                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" FontWeight="Medium" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:PortBlock">
+      <Button Theme="{StaticResource Flat}" Classes="row" Command="{Binding Command}">
+        <Grid ColumnDefinitions="76,*,Auto,24" ColumnSpacing="12">
+          <TextBlock Text="{Binding Port}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Classes="strong" Text="{Binding Service}" />
+            <TextBlock Classes="small" Text="{Binding Banner}" IsVisible="{Binding Banner, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <Border Grid.Column="2" IsVisible="{Binding Unencrypted}" Background="{DynamicResource HotSoft}" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+            <TextBlock Classes="hot strong" FontSize="13" Text="Not encrypted" />
+          </Border>
+          <Path Grid.Column="3" Classes="icon" IsVisible="{Binding CanOpen}" Data="{Binding Source=next, Converter={x:Static v:Icons.Converter}}" Opacity="0.6" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:LevelBlock">
+      <StackPanel Margin="16,12" Spacing="8">
+        <TextBlock Classes="strong" FontSize="18" Text="{Binding Title}" />
+        <ProgressBar Value="{Binding Percent}" Foreground="{DynamicResource Blue}" Background="{DynamicResource Soft}" />
+        <TextBlock Classes="small" Text="{Binding Detail}" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="vm:FiguresBlock">
+      <StackPanel Margin="16,12" Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{Binding Value}" FontSize="{Binding Unit, Converter={x:Static v:Converters.HeroSize}}" FontWeight="Bold" />
+          <TextBlock Text="{Binding Unit}" FontSize="22" Foreground="{DynamicResource Muted}" VerticalAlignment="Bottom" Margin="0,0,0,12" />
+        </StackPanel>
+        <TextBlock Classes="small" Text="{Binding Caption}" />
+        <ProgressBar IsVisible="{Binding ShowProgress}" Value="{Binding Progress, TargetNullValue=0}" Foreground="{DynamicResource Blue}" Background="{DynamicResource Soft}" />
+        <ItemsControl ItemsSource="{Binding Figures}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="core:LookupLine">
+              <StackPanel><TextBlock Text="{Binding Value}" FontSize="26" FontWeight="Bold" /><TextBlock Classes="small" Text="{Binding Label}" /></StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:BarsBlock">
+      <v:BarChart Margin="16,8" Values="{Binding Values}" Unit="{Binding Unit}" Caption="{Binding Caption}" />
+    </DataTemplate>
+    <DataTemplate x:DataType="vm:WifiBlock">
+      <v:WifiChart Margin="16,8" Height="210" Points="{Binding Points}" />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <DockPanel Background="{DynamicResource Ground}">
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="12" IsVisible="{Binding Dock.Count}">
+      <ItemsControl ItemsSource="{Binding Dock}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ButtonBlock"><v:TouchButton Margin="4,0" MinHeight="56" /></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+
+    <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <Border Background="{DynamicResource Band}" Padding="16,18" IsVisible="{Binding IsRoot}">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Classes="h1" Foreground="White" Text="{Binding Title}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Theme="{StaticResource Flat}" DataContext="{Binding HeaderButton}" Command="{Binding Command}" MaxWidth="190"
+                      IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <Path Classes="icon" Stroke="{DynamicResource BandMuted}" Data="{Binding Icon, Converter={x:Static v:Icons.Converter}}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{DynamicResource BandMuted}" FontSize="15" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+            </Grid>
+            <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource BandMuted}" FontSize="14" IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <v:AddressMap Model="{Binding Map}" IsVisible="{Binding Map, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,12,0,0" />
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,16,16,8" IsVisible="{Binding !IsRoot}">
+          <Button x:Name="BackButton" Theme="{StaticResource Flat}" Margin="0,0,12,0" Command="{Binding App.BackCommand}" AutomationProperties.Name="Back">
+            <Border Classes="tile"><Path Classes="icon" Data="{Binding Source=back, Converter={x:Static v:Icons.Converter}}" HorizontalAlignment="Center" /></Border>
+          </Button>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Classes="h2" Text="{Binding Title}" />
+            <TextBlock Classes="small" Text="{Binding Subtitle}" IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <Button Grid.Column="2" Theme="{StaticResource Flat}" Margin="12,0,0,0" DataContext="{Binding HeaderButton}" Command="{Binding Command}"
+                  IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}" AutomationProperties.Name="{Binding Text}">
+            <Border Classes="tile"><Path Classes="icon" Data="{Binding Icon, Converter={x:Static v:Icons.Converter}}" HorizontalAlignment="Center" /></Border>
+          </Button>
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Blocks}" Margin="0,0,0,16" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

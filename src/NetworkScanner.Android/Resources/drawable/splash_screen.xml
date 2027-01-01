@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <item>
+    <color android:color="@color/splash_background"/>
+  </item>
+
+  <item android:width="120dp" android:height="120dp" android:gravity="center">
+    <shape android:shape="rectangle">
+      <solid android:color="@color/icon_background" />
+      <corners android:radius="27dp" />
+    </shape>
+  </item>
+
+  <!-- The launcher shows the middle 72 of 108 units, so 180dp here fit the 120dp above. -->
+  <item android:drawable="@drawable/ic_launcher_foreground"
+        android:width="180dp"
+        android:height="180dp"
+        android:gravity="center" />
+
+</layer-list>

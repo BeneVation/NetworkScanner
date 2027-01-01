@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <ApplicationId>com.networkscanner.app</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- The low targetSdkVersion is intended, see AndroidManifest.xml. -->
+    <NoWarn>$(NoWarn);XA1006;XA4211</NoWarn>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);XA1006;XA4211</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <!-- M0 permission prototype: -p:TargetApi37=true. .NET 10 tooling does not support API 37 officially,
+       see docs/m0-results.md. -->
+  <PropertyGroup Condition="'$(TargetApi37)' == 'true'">
+    <AndroidManifest>Properties\AndroidManifest.api37.xml</AndroidManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetworkScanner.UI\NetworkScanner.UI.csproj" />
+    <ProjectReference Include="..\NetworkScanner.Platform.Android\NetworkScanner.Platform.Android.csproj" />
+  </ItemGroup>
+</Project>

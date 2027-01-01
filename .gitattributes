@@ -1,0 +1,5 @@
+* text=auto
+
+# Read on Linux.
+*.service text eol=lf
+Dockerfile text eol=lf

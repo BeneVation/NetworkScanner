@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NetworkScanner.ViewModels"
+             xmlns:v="using:NetworkScanner.Views"
+             x:Class="NetworkScanner.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource Ground}" Foreground="{DynamicResource Ink}" FontSize="16">
+  <UserControl.Resources>
+    <DataTemplate x:Key="TabTemplate" x:DataType="vm:Tab">
+      <Button Theme="{StaticResource Flat}" Classes="tab" Classes.on="{Binding Selected}"
+              Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).OpenTabCommand}" CommandParameter="{Binding}">
+        <StackPanel Spacing="4">
+          <Panel HorizontalAlignment="Center">
+            <Border Classes="pill" Width="60" Height="32" CornerRadius="16">
+              <Path Classes="icon" Data="{Binding Id, Converter={x:Static v:Icons.Converter}}" HorizontalAlignment="Center" />
+            </Border>
+            <Border IsVisible="{Binding HasBadge}" Background="{DynamicResource Act}" BorderBrush="{DynamicResource Ground}" BorderThickness="2" CornerRadius="11"
+                    MinWidth="22" Height="22" Padding="4,0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,2,0">
+              <TextBlock Text="{Binding Badge}" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Panel>
+          <TextBlock Text="{Binding Title}" FontSize="13" HorizontalAlignment="Center" TextWrapping="NoWrap" />
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Panel>
+    <Grid RowDefinitions="*,Auto,Auto" ColumnDefinitions="Auto,*">
+      <Border Classes="rail" Grid.RowSpan="3" Width="100" Background="{DynamicResource Band}" Padding="0,12" IsVisible="{Binding IsWide}">
+        <ItemsControl ItemsSource="{Binding Tabs}" ItemTemplate="{StaticResource TabTemplate}" />
+      </Border>
+
+      <Grid x:Name="Panes" Grid.Column="1" ColumnDefinitions="*,Auto,0">
+        <v:PageView x:Name="ListPane" DataContext="{Binding List}" />
+        <Border x:Name="Divider" Grid.Column="1" Width="1" Background="{DynamicResource Line}" IsVisible="{Binding IsWide}" />
+        <v:PageView x:Name="DetailPane" DataContext="{Binding Detail}" IsVisible="{Binding Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </Grid>
+
+      <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource Band}" Padding="16,10" IsVisible="{Binding ShowPortJob}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <StackPanel Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="{Binding PortText}" Foreground="White" FontSize="15" />
+            <ProgressBar Value="{Binding PortPercent}" Foreground="White" Background="#35508E" />
+          </StackPanel>
+          <Button Grid.Column="1" Theme="{StaticResource Flat}" Command="{Binding StopPortScanCommand}" Background="White" CornerRadius="14" Padding="18,0">
+            <TextBlock Text="Stop" Foreground="#0B1F4B" FontWeight="SemiBold" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <Border Grid.Row="2" Grid.Column="1" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" IsVisible="{Binding !IsWide}">
+        <ItemsControl ItemsSource="{Binding Tabs}" ItemTemplate="{StaticResource TabTemplate}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </Border>
+    </Grid>
+
+    <Border Background="{DynamicResource Ground}" IsVisible="{Binding FirstStart, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <v:PageView DataContext="{Binding FirstStart}" MaxWidth="520" ShowBack="False" />
+    </Border>
+
+    <Border Background="#A602060F" IsVisible="{Binding Sheet, Converter={x:Static ObjectConverters.IsNotNull}}" PointerPressed="CloseSheet">
+      <Border x:Name="SheetFrame" MaxWidth="560" VerticalAlignment="Bottom" Background="{DynamicResource Ground}" CornerRadius="24,24,0,0" ClipToBounds="True" PointerPressed="KeepSheet">
+        <v:PageView DataContext="{Binding Sheet}" />
+      </Border>
+    </Border>
+
+    <Border IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Bottom" Margin="16,0,16,154" MaxWidth="480"
+            Background="{DynamicResource Ink}" CornerRadius="14" Padding="16,6,8,6" MinHeight="56" AutomationProperties.LiveSetting="Polite">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock Text="{Binding Toast}" Foreground="{DynamicResource Ground}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Theme="{StaticResource Flat}" Command="{Binding PressToastCommand}" Padding="14,0" IsVisible="{Binding ToastButton, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Text="{Binding ToastButton}" Foreground="{DynamicResource Ground}" FontWeight="SemiBold" TextDecorations="Underline" />
+        </Button>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

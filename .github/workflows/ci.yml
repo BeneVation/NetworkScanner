@@ -1,0 +1,34 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: '21'
+      - run: dotnet workload install android
+      - run: dotnet build NetworkScanner.slnx -c Release
+      - run: dotnet test tests/NetworkScanner.Core.Tests -c Release --no-build
+      - run: dotnet test tests/NetworkScanner.Integration.Tests -c Release --no-build
+      - run: dotnet format NetworkScanner.slnx --verify-no-changes --no-restore
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet test tests/NetworkScanner.Core.Tests -c Release
+      - run: dotnet test tests/NetworkScanner.Integration.Tests -c Release
+      - run: docker build -f deploy/Dockerfile -t networkscanner-agent .
+      # Without --network host the container has its own small network, which is enough to see it start.
+      - run: docker run --rm networkscanner-agent pair --data /data

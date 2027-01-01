@@ -1,0 +1,23 @@
+[Unit]
+Description=NetworkScanner Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/opt/networkscanner-agent/NetworkScanner.Agent --data /var/lib/networkscanner
+DynamicUser=yes
+StateDirectory=networkscanner
+StateDirectoryMode=0700
+# Needed for ping.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

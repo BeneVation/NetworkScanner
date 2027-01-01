@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetworkScanner.Core/NetworkScanner.Core.csproj" />
+    <Project Path="src/NetworkScanner.Platform.Windows/NetworkScanner.Platform.Windows.csproj" />
+    <Project Path="src/NetworkScanner.Platform.Android/NetworkScanner.Platform.Android.csproj" />
+    <Project Path="src/NetworkScanner.Data/NetworkScanner.Data.csproj" />
+    <Project Path="src/NetworkScanner.Platform.Linux/NetworkScanner.Platform.Linux.csproj" />
+    <Project Path="src/NetworkScanner.Client/NetworkScanner.Client.csproj" />
+    <Project Path="src/NetworkScanner.Agent/NetworkScanner.Agent.csproj" />
+    <Project Path="src/NetworkScanner.UI/NetworkScanner.UI.csproj" />
+    <Project Path="src/NetworkScanner.Desktop/NetworkScanner.Desktop.csproj" />
+    <Project Path="src/NetworkScanner.Android/NetworkScanner.Android.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetworkScanner.Core.Tests/NetworkScanner.Core.Tests.csproj" />
+    <Project Path="tests/NetworkScanner.Integration.Tests/NetworkScanner.Integration.Tests.csproj" />
+  </Folder>
+  <Folder Name="/prototypes/">
+    <Project Path="prototypes/ProbeCli/ProbeCli.csproj" />
+  </Folder>
+</Solution>

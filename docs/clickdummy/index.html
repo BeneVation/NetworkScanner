@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NetworkScanner clickdummy</title>
+<meta name="claude:search" content="Clickable, touch-friendly prototype of a network scanner app for Windows and Android. Tap through device discovery, port scans, diagnostics, activity, protection and agent pairing, all with simulated sample data. Deep blue header with a live address map, white lists and magenta actions. Also called a click dummy, mockup or UI prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--band:light-dark(#0b1f4b,#0c1d4a);--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1530,#eef2ff);--mut:light-dark(#525d7a,#a7b1ce);
+--line:light-dark(#d9deea,#25325c);--soft:light-dark(#eef1f8,#121e45);--blue:light-dark(#1c4fd6,#86a9ff);--act:#d60f56;--hot:light-dark(#c00c4c,#ff75a3);
+--hotbg:light-dark(#fde8ef,#3a1034);--desk:light-dark(#cfd6e6,#02060f);--disp:'Red Hat Display','Segoe UI',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--ink);font:16px/1.45 'Red Hat Text','Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.1}
+h1{font-size:32px}h2{font-size:26px}h3{font-size:18px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.65}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.band :focus-visible,.opts :focus-visible{outline-color:#fff}
+h2:focus,.sheet:focus{outline:0}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+small,.s{font-size:14px;color:var(--mut)}
+.num{font-variant-numeric:tabular-nums}
+
+/* prototype controls, not part of the app */
+.dummy{flex:none;background:#02060f;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:0 16px;min-height:48px;font-size:14px}
+.dummy>b{font-weight:600;flex:1}
+.dummy button{min-height:44px;padding:0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.opts button{border-radius:8px}.opts button[aria-pressed=true]{background:#fff;color:#02060f;font-weight:600}
+.more{display:none}
+@media(max-width:899px){.more{display:block}.opts{display:none;width:100%;padding-bottom:8px}.dummy.open .opts{display:flex}}
+
+.stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.app{position:relative;width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:900px){.phone .app{width:412px;height:min(880px,calc(100% - 32px));border-radius:36px;box-shadow:0 0 0 10px #10141f,0 24px 48px #0006}}
+.panes{position:relative;flex:1;min-height:0}
+.pane,.sheet{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.pane{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);display:flex;flex-direction:column}
+.pane>*{flex:none}
+.wide{display:grid;grid-template:minmax(0,1fr) auto/100px minmax(0,1fr)}
+.wide .panes{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);grid-area:1/2}
+.wide .pane{position:relative;inset:auto}.wide .pane+.pane{border-left:1px solid var(--line)}
+.wide .back{display:none}
+.wide .det>.in,.wide .det>.dh{width:100%;max-width:820px;padding-inline:32px}
+
+nav{flex:none;display:flex;background:var(--bg);border-top:1px solid var(--line)}
+nav button{flex:1;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--mut);position:relative}
+nav button[aria-current]{color:var(--ink);font-weight:600}
+nav i{display:grid;place-items:center;width:60px;height:32px;border-radius:16px;position:relative}
+nav [aria-current] i{background:var(--act);color:#fff}
+nav em{position:absolute;top:-3px;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--act);color:#fff;font:600 13px/20px 'Red Hat Text',sans-serif;box-shadow:0 0 0 2px var(--bg)}
+.wide nav{grid-area:1/1/3/2;flex-direction:column;background:var(--band);border:0;padding-top:12px;gap:4px}
+.wide nav button{flex:none;min-height:76px;color:#c5d0ee}.wide nav [aria-current]{color:#fff}.wide nav em{box-shadow:0 0 0 2px var(--band)}
+.wide nav :focus-visible{outline-color:#fff;outline-offset:-4px}
+
+.band{background:var(--band);color:#fff;padding:20px 16px 18px}
+.band small{color:#c5d0ee}
+.band .top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.net{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:#dbe3f8;text-align:left}
+.map{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:3px;margin:14px 0 8px}
+.map i{aspect-ratio:1;border-radius:2px;background:#1e3569}
+.map .p{background:#35508e}.map .d{background:#fff}.map .o{background:none;box-shadow:inset 0 0 0 1.5px #a9b9e4}.map .n{background:#ff4d88}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#dbe3f8}
+.keys span{display:flex;align-items:center;gap:6px}.keys i{width:10px;height:10px;border-radius:2px}
+.keys .d{background:#fff}.keys .n{background:#ff4d88}.keys .o{box-shadow:inset 0 0 0 1.5px #a9b9e4}
+
+.in{padding:16px;display:flex;flex-direction:column;gap:16px}
+.dh{padding:16px 16px 0;display:flex;align-items:center;gap:12px}
+.dh>div{flex:1}
+.ib{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--soft)}
+.tile{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--blue)}
+.hot .tile{background:var(--hotbg);color:var(--hot)}.off .tile{color:var(--mut)}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:10px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.in .row{padding-inline:0}.row:last-child{border-bottom:0}
+.row>span:nth-child(2):not(.sw),.row .t{flex:1}
+.row b{display:block;font-weight:600;overflow-wrap:anywhere}.row small{display:block;overflow-wrap:anywhere}
+.row.sel{background:var(--soft)}
+.row .e{font-size:14px;color:var(--mut);text-align:right;flex:none;max-width:38%}.hot .e,.e.h{color:var(--hot);font-weight:600}
+.row>svg:last-child{color:var(--mut)}
+.box{width:28px;height:28px;border-radius:8px;border:2px solid var(--mut);display:grid;place-items:center;color:transparent;flex:none}
+[aria-checked=true] .box,.box.on{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.gh{padding:20px 16px 4px;font-size:15px;color:var(--mut);font-family:inherit;font-weight:600}
+.in .gh{padding:8px 0 0}
+
+.btn{min-height:52px;padding:0 20px;border-radius:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--soft);text-align:center;line-height:1.2}
+.btn.go{background:var(--act);color:#fff}.btn.warn{color:var(--hot);background:var(--hotbg)}.btn.full{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btns .btn{flex:1 1 auto;padding-inline:10px}.note .btns{width:100%}.note.h .warn{background:var(--bg)}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:10px}
+.dock .btn{flex:1;min-height:56px}.dock .btn.x{flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}.in .chips{margin-inline:-16px}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-size:15px}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px}
+.seg button{flex:1;min-height:44px;border-radius:10px;font-size:15px;padding:0 4px}
+.seg [aria-pressed=true]{background:var(--bg);font-weight:600;box-shadow:0 1px 3px #0003}
+.srch{display:flex;gap:10px;padding:14px 16px 8px}.srch label{flex:1;position:relative}.srch svg{position:absolute;left:14px;top:12px;color:var(--mut)}
+input,textarea{font:inherit;color:inherit;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}
+textarea{min-height:88px;resize:vertical}.srch input{padding-left:48px}::placeholder{color:var(--mut);opacity:1}
+.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}.f input,.f textarea{font-weight:400;font-size:16px}
+.sw{width:56px;height:32px;border-radius:16px;background:var(--mut);position:relative;flex:none;transition:background .15s}
+.sw:after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+[aria-checked=true] .sw{background:light-dark(#1c4fd6,#3d6df0)}[aria-checked=true] .sw:after{left:28px}
+.note{background:var(--soft);border-radius:14px;padding:14px 16px;display:flex;gap:12px;font-size:15px}.note.h{background:var(--hotbg)}.note.h>svg{color:var(--hot)}
+.note>div{flex:1;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--soft);font:600 13px/20px 'Red Hat Text',sans-serif;color:var(--ink)}.tag.h{background:var(--hotbg);color:var(--hot)}
+.band .tag{background:#fff;color:#0b1f4b}
+dl{margin:0;display:grid;grid-template-columns:minmax(96px,34%) minmax(0,1fr)}
+dt,dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}dt{color:var(--mut)}dd{font-weight:500}
+dt:last-of-type,dd:last-of-type{border:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px}
+.figs b{display:block;font:700 28px/1.1 var(--disp)}
+.hero{font:700 72px/1 var(--disp)}.hero small{font-size:22px}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--blue)}
+.band .bar,.job .bar{background:#35508e}.band .bar i,.job .bar i{background:#fff}
+.cols{height:150px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);touch-action:pan-y}
+.cols i{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px;max-width:24px}.cols .l{background:none;border:2px dashed var(--hot);border-bottom:0;height:100%}.cols .at{opacity:.55}
+.port{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 12px;align-items:center;min-height:64px;padding:10px 0;border-bottom:1px solid var(--line)}
+.port>b{font:700 21px/1 var(--disp)}
+.job{flex:none;background:var(--band);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid #35508e}
+.wide .job{grid-area:2/2}.job>div{flex:1;display:grid;gap:6px;font-size:15px}.job .btn{background:#fff;color:#0b1f4b;min-height:44px}
+.shade{position:absolute;inset:0;z-index:5;background:#02060fa6;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px 16px;display:flex;flex-direction:column;gap:16px}
+.sheet>*{flex:none}.wide .shade{align-items:center}.wide .sheet{border-radius:24px;padding:24px}
+.sheet .hd{display:flex;align-items:center;gap:12px}.sheet .hd h2{flex:1}
+.pick{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border:1.5px solid var(--line);border-radius:14px;text-align:left;width:100%}
+.pick>span:first-child{flex:1}.pick b,.pick small{display:block}.pick[aria-checked=true]{border-color:var(--blue);background:var(--soft)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.toast{position:absolute;z-index:6;left:16px;right:16px;bottom:150px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;min-height:56px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px #0005}
+.toast span{flex:1}.toast button{min-height:44px;padding:0 14px;font-weight:600;text-decoration:underline}
+.first{position:absolute;inset:0;z-index:4;background:var(--band);color:#fff;display:flex;flex-direction:column;overflow-y:auto;padding:32px 24px 24px;align-items:center}
+.first>div{width:100%;max-width:480px;flex:1 0 auto;display:flex;flex-direction:column;gap:18px}
+.first h2{font-size:34px}.first p{color:#dbe3f8}.first .grow{flex:1}.first .map{margin:0 0 12px}
+.first .pick{border-color:#5b74b4}.first .pick small{color:#c5d0ee}.first .pick[aria-checked=true]{background:#1e3569;border-color:#fff}.first .box{border-color:#c5d0ee}.first [aria-checked=true] .box{background:#fff;border-color:#fff;color:#0b1f4b}
+.first .btn:not(.go){background:#1e3569}.first .btn:disabled{opacity:.45}
+.cam{aspect-ratio:4/3;border-radius:16px;background:#0b1f4b;color:#fff;display:grid;place-items:center}
+.empty{padding:32px 16px;text-align:center;color:var(--mut)}
+.wifi{width:100%;max-width:640px;height:auto;display:block}.wifi text{font:500 15px 'Red Hat Text',sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}.wifi .me{fill:var(--ink);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="dummy" id="dummy"></div>
+<div class="stage" id="stage"><div class="app" id="app"></div></div>
+<script>
+{
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={
+devices:'M4 5h16v10H4zM9 19h6M12 15v4',tools:'M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.500-5.500a4 4 0 0 0 5-5L15 12l-3-3z',activity:'M3 12h4l3-8 4 16 3-8h4',protect:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',more:'M4.5 12h1M11.5 12h1M18.5 12h1',
+router:'M4 14h16v6H4zM8 17h.01M12 17h.01M12 14V9M8.500 6.500a5 5 0 0 1 7 0M6 4a8.500 8.500 0 0 1 12 0',laptop:'M5 5h14v10H5zM2 19h20',phone:'M7 2h10v20H7zM11 18h2',tv:'M3 5h18v12H3zM8 21h8',printer:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z',nas:'M5 3h14v18H5zM5 9h14M5 15h14M8 6h.01M8 12h.01M8 18h.01',camera:'M12 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 21h8M12 17v4',board:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',bulb:'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.700.700-1 1.500-1 2.500H9c0-1-.300-1.800-1-2.500z',speaker:'M6 3h12v18H6zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 7h.01',game:'M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.500 1.500h-7A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4zM8 11v3M6.500 12.500h3M16 12h.01',unknown:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01',
+back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L19 7',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',edit:'M4 20l1-5L16 4l4 4L9 19z',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16',plug:'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',pulse:'M3 12h4l3-8 4 16 3-8h4',power:'M12 3v9M6.500 7a8 8 0 1 0 11 0',ban:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6 6l12 12',pause:'M8 5v14M16 5v14',route:'M6 16a3 3 0 1 0 0 5 3 3 0 0 0 0-5zM18 3a3 3 0 1 0 0 5 3 3 0 0 0 0-5zM9 18h6a4 4 0 0 0 0-8H9a3 3 0 0 1 0-5h6',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',wifi:'M3 9a13 13 0 0 1 18 0M6 12.500a8.500 8.500 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19.500h.01',speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5',people:'M9 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .800 3.500 2.500 3.500 5.500',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3',warn:'M12 3L2 20h20zM12 10v4M12 17h.01',lock:'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',agent:'M4 4h16v7H4zM4 13h16v7H4zM8 7.500h.01M8 16.500h.01',file:'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',site:'M4 21V9l8-6 8 6v12zM10 21v-6h4v6',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7h.01',tune:'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M10 15v4M8 15v4',plus:'M12 5v14M5 12h14',play:'M7 4l12 8-12 8z'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||P.unknown}"/></svg>`;
+const NET='192.168.1.';
+
+/* sample data */
+const pt=(...a)=>a.map(([n,s,b,w])=>({n,s,b,w}));
+const D=[
+{id:'router',ip:1,name:'Home router',icon:'router',type:'Router',vendor:'AVM',mac:'3C:A6:2F:10:4B:01',os:'FRITZ!OS',conf:98,loc:'Hallway',on:1,ports:pt([53,'DNS','Answers local queries'],[80,'HTTP','Redirects to HTTPS'],[443,'HTTPS','Router login, TLS 1.3'],[5060,'SIP','Phone service']),scan:'Standard',ev:['Is the default gateway','UPnP says internet gateway','Vendor is AVM'],crit:1,prot:'the gateway',first:'3 Nov 2025'},
+{id:'pi',ip:10,name:'Raspberry Pi',icon:'board',type:'Mini computer',vendor:'Raspberry Pi',mac:'D8:3A:DD:52:0E:77',os:'Linux',conf:95,loc:'Hallway',on:1,ports:pt([22,'SSH','OpenSSH 9.2'],[8443,'HTTPS','NetworkScanner agent']),scan:'Quick',ev:['Vendor is Raspberry Pi','SSH banner says Debian'],crit:1,prot:'the agent',first:'3 Nov 2025'},
+{id:'nas',ip:20,name:'NAS',icon:'nas',type:'Network storage',vendor:'Synology',mac:'00:11:32:A8:19:C4',os:'Linux',conf:96,loc:'Office',on:1,ports:pt([22,'SSH','OpenSSH 8.2'],[80,'HTTP','nginx'],[139,'NetBIOS','File sharing, old'],[443,'HTTPS','nginx, TLS 1.3'],[445,'SMB','File sharing'],[5000,'HTTP','Admin page without encryption',1],[5001,'HTTPS','Admin page']),scan:'Standard',ev:['Vendor is Synology','mDNS offers SMB and AFP','Admin page on port 5000'],crit:1,first:'3 Nov 2025'},
+{id:'thispc',ip:31,name:'Office PC',icon:'laptop',type:'Computer',vendor:'Intel',mac:'A4:C3:F0:7D:22:9B',os:'Windows 11',conf:99,loc:'Office',on:1,ports:pt([135,'RPC','Windows service'],[445,'SMB','File sharing']),scan:'Quick',ev:['NetBIOS name found','TTL is 128'],first:'3 Nov 2025',who:'Alex'},
+{id:'macbook',ip:34,name:"Sam's MacBook",icon:'laptop',type:'Computer',vendor:'Apple',mac:'F0:18:98:3E:61:DA',os:'macOS',conf:91,loc:'',on:1,ports:pt([5000,'AirPlay','AirTunes'],[7000,'AirPlay','AirTunes']),ev:['mDNS offers AirPlay','Vendor is Apple'],first:'9 Nov 2025',who:'Sam'},
+{id:'pixel',ip:42,name:"Alex's phone",icon:'phone',type:'Phone',vendor:'Random address',mac:'6A:0F:B1:C2:97:3D',rnd:1,os:'Android',conf:84,loc:'',on:1,ports:[],ev:['Random MAC address','mDNS name starts with Android'],first:'3 Nov 2025',who:'Alex'},
+{id:'iphone',ip:43,name:"Sam's phone",icon:'phone',type:'Phone',vendor:'Random address',mac:'B2:77:1C:08:F4:E9',rnd:1,os:'iOS',conf:82,loc:'',on:0,seen:'8:12 today',ports:pt([62078,'iPhone sync','No banner']),ev:['Random MAC address','Port 62078 seen earlier'],first:'9 Nov 2025',who:'Sam'},
+{id:'tv',ip:50,name:'Living room TV',icon:'tv',type:'TV',vendor:'Samsung',mac:'8C:79:F5:44:B0:12',os:'Tizen',conf:93,loc:'Living room',on:1,ports:pt([8001,'HTTP','TV remote control'],[8002,'HTTPS','TV remote control'],[9197,'UPnP','Media renderer']),ev:['UPnP says media renderer','Vendor is Samsung'],first:'4 Nov 2025'},
+{id:'speaker',ip:52,name:'Kitchen speaker',icon:'speaker',type:'Speaker',vendor:'Sonos',mac:'48:A6:B8:91:0C:5E',os:'Embedded Linux',conf:97,loc:'Kitchen',on:1,ports:pt([1400,'HTTP','Sonos control'],[1443,'HTTPS','Sonos control']),ev:['UPnP says ZonePlayer','Vendor is Sonos'],first:'4 Nov 2025'},
+{id:'console',ip:60,name:'Game console',icon:'game',type:'Game console',vendor:'Nintendo',mac:'94:58:CB:2F:A1:88',os:'Not known',conf:78,loc:'Living room',on:0,seen:'Yesterday, 21:40',ports:[],ev:['Vendor is Nintendo'],first:'15 Nov 2025'},
+{id:'printer',ip:70,name:'Printer',icon:'printer',type:'Printer',vendor:'Brother',mac:'00:80:77:6D:3B:F1',os:'Embedded',conf:98,loc:'Office',on:1,ports:pt([23,'Telnet','Login without encryption',1],[80,'HTTP','Printer settings'],[515,'LPD','Print queue'],[631,'IPP','Print service'],[9100,'JetDirect','Raw printing']),ev:['mDNS offers IPP printing','Vendor is Brother'],first:'3 Nov 2025'},
+{id:'lamp',ip:81,name:'Hue bridge',icon:'bulb',type:'Smart home hub',vendor:'Philips',mac:'EC:B5:FA:1B:70:46',os:'Embedded Linux',conf:97,loc:'Hallway',on:1,ports:pt([80,'HTTP','Hue interface'],[443,'HTTPS','Hue interface']),ev:['mDNS offers Hue','Vendor is Philips'],first:'5 Nov 2025'},
+{id:'cam',ip:117,name:'Unknown device',icon:'unknown',type:'Possible camera',vendor:'Hikvision',mac:'BC:AD:28:E3:05:9A',os:'Not known',conf:71,loc:'',on:1,isnew:1,ports:pt([80,'HTTP','Login page without encryption',1],[554,'RTSP','Video stream'],[8000,'Vendor SDK','No banner']),ev:['Vendor makes cameras','Answers ONVIF discovery','Port 554 is typical for video'],first:'Today, 9:26'},
+{id:'guest',ip:143,name:'Unknown phone',icon:'phone',type:'Phone',vendor:'Random address',mac:'DA:41:9E:66:B8:20',rnd:1,os:'Android',conf:64,loc:'',on:1,isnew:1,ports:[],ev:['Random MAC address','TTL is 64'],first:'Today, 9:31',merge:'pixel'}];
+const dev=id=>D.find(d=>d.id===id);
+const EV=[
+{t:'9:31',day:'Today',k:'join',i:'plus',x:'Unknown phone joined',s:'192.168.1.143',d:'guest',h:1},
+{t:'9:26',day:'Today',k:'join',i:'plus',x:'Unknown device joined',s:'Possible camera, 192.168.1.117',d:'cam',h:1},
+{t:'8:12',day:'Today',k:'left',i:'power',x:"Sam's phone left",s:'No answer after 4 checks',d:'iphone'},
+{t:'7:48',day:'Today',k:'change',i:'edit',x:'NAS has a new address',s:'192.168.1.23 became 192.168.1.20',d:'nas'},
+{t:'23:05',day:'Yesterday',k:'change',i:'warn',x:'Packet loss on Living room TV',s:'12% over 10 minutes',d:'tv'},
+{t:'21:40',day:'Yesterday',k:'left',i:'power',x:'Game console left',s:'No answer after 4 checks',d:'console'},
+{t:'18:22',day:'Yesterday',k:'join',i:'plus',x:"Sam's MacBook joined",s:'192.168.1.34',d:'macbook'}];
+const SCH=[{n:'School nights',w:'Mon to Thu, 21:00 to 6:30',d:'Game console',on:1},{n:'Dinner',w:'Every day, 18:30 to 19:15',d:'Living room TV',on:0}];
+const SPEED=[212,238,231,97,225,241,236,229];
+const M={devices:'M1',device:'M1',results:'M1',tools:'M3',ping:'M3',trace:'M3',dns:'M3',wifi:'M3',wake:'M3',speed:'M3',activity:'M4',people:'M4',alerts:'M4',protect:'M5',gateway:'M5',cameras:'M5',watch:'M5',access:'M6',schedules:'M6',more:'M1',agent:'M4',network:'M1',scanning:'M1',sites:'M7',export:'M2',api:'M4',about:'M1'};
+const TABS=[['devices','Devices'],['tools','Tools'],['activity','Activity'],['protect','Protect'],['more','More']];
+const KIDS={devices:['device','results'],tools:['ping','trace','dns','wifi','wake','speed'],activity:['people','alerts'],protect:['gateway','cameras','watch','access','schedules'],more:['agent','network','scanning','export','sites','api','about']};
+
+const S={plat:innerWidth<900?'android':'windows',agent:true,tags:false,menu:false,first:0,agree:false,perm:true,iface:'wifi',route:'devices',filter:'all',q:'',evf:'all',select:null,seg:'overview',sheet:null,toast:null,disc:null,job:null,last:null,f:{},
+o:{quar:false,joined:true,left:false,gate:true,push:true,hook:false,mqtt:false,mail:false,presence:true,names:true,ipv6:true,nosnmp:false,watch:true},
+prof:'quick',meth:'connect',ping:{on:false,to:'router',v:[4,3,4,5,3,4,3,6,4,3,4,4,12,5,4,3,null,4,3,5,4,4,3,4,6,4]},hov:null,trace:7,dnsm:'lookup',dnsr:true,band:'2.4',sp:null,gw:true,camr:true,fmt:'CSV',pairStep:0,wid:null};
+const app=$('app');let wide=false,timer={},lastRoute='',opener=null;
+
+/* small helpers for markup */
+const at=(a,v)=>`data-a="${a}"${v!=null?` data-v="${esc(v)}"`:''}`;
+const btn=(t,a,v,c='',i='')=>`<button class="btn ${c}" ${at(a,v)}>${i?I(i):''}${t}</button>`;
+const row=(i,t,s,a,v,e='',c='')=>`<button class="row ${c}" ${at(a,v)}><span class="tile">${I(i)}</span><span><b>${esc(t)}</b><small>${esc(s)}</small></span>${e?`<span class="e">${e}</span>`:''}${I('next')}</button>`;
+const sw=(k,t,s)=>`<button class="row" role="switch" aria-checked="${!!S.o[k]}" ${at('tog',k)}><span class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="sw"></span></button>`;
+const seg=(k,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button aria-pressed="${S[k]===v}" ${at('set',k+':'+v)}>${t}</button>`).join('')}</div>`;
+const chips=(k,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button aria-pressed="${S[k]===v}" ${at('set',k+':'+v)}>${t}</button>`).join('')}</div>`;
+const pick=(on,t,s,a,v)=>`<button class="pick" role="radio" aria-checked="${on}" ${at(a,v)}><span><b>${t}</b><small>${s}</small></span><span class="box">${I('check')}</span></button>`;
+const inp=(id,l,d='',ph='')=>`<label class="f" for="${id}">${l}<input id="${id}" value="${esc(S.f[id]??d)}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
+const note=(i,t,h,b='')=>`<div class="note ${h?'h':''}">${I(i)}<div><span>${t}</span>${b}</div></div>`;
+const dl=o=>`<dl>${o.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+const tag=r=>S.tags?` <span class="tag" title="Planned milestone">${M[r]}</span>`:'';
+const head=(r,t,s='',end='')=>`<div class="dh"><button class="ib back" aria-label="Back" ${at('back')}>${I('back')}</button><div><h2 tabindex="-1">${esc(t)}${tag(r)}</h2>${s?`<span class="s">${s}</span>`:''}</div>${end}</div>`;
+const band=(r,t,s)=>`<div class="band"><h1>${t}${tag(r)}</h1><small>${s}</small></div>`;
+const needAgent=t=>note('lock',`<b>Needs a paired agent.</b> ${t}`,0,btn('Pair an agent','sheet','pair','go'));
+const canMac=()=>S.plat==='windows'||S.agent;
+const mac=d=>canMac()?d.mac:'Hidden by Android';
+const vend=d=>canMac()?d.vendor:d.rnd?'Vendor not known':'Vendor needs agent';
+const status=d=>d.blk==='blocked'?'Blocked':d.blk==='paused'?'Paused':d.on?(d.isnew?'New':'Online'):'No answer';
+const news=()=>D.filter(d=>d.isnew);
+const canSyn=()=>S.agent;
+
+/* address map */
+const map=()=>{const at={};D.forEach(d=>{if(!S.disc||S.disc.found.includes(d.id))at[d.ip]=d});let h='';
+for(let i=0;i<256;i++){const d=at[i];h+=`<i class="${d?(d.isnew?'n':d.on?'d':'o'):S.disc&&i<=S.disc.n?'p':''}"></i>`}
+return `<div class="map" role="img" aria-label="Map of all 256 addresses, ${Object.keys(at).length} in use">${h}</div>`};
+
+/* list panes */
+const L={
+devices(){
+if(!S.perm)return `<div class="band"><h1>Devices${tag('devices')}</h1></div><div class="in">${note('lock','<b>Android has not allowed local network access.</b> Without it, the app cannot find any device. Your other apps are not affected.',1,btn('Allow access','allow','','go'))}<p class="s">If the prompt does not appear, open Android settings, Apps, NetworkScanner, Permissions.</p></div>`;
+const ds=S.disc?S.disc.found.map(dev):D,on=ds.filter(d=>d.on).length,q=S.q.toLowerCase();
+const v=ds.filter(d=>(S.filter==='all'||(S.filter==='on'&&d.on)||(S.filter==='new'&&d.isnew)||(S.filter==='off'&&!d.on))&&(!q||[d.name,NET+d.ip,d.vendor,d.type,d.loc,d.mac].join(' ').toLowerCase().includes(q)));
+const cur=S.route.startsWith('device-')?S.route.slice(7):S.route==='devices'?defDev():'';
+const r=d=>{const c=(d.isnew?'hot ':'')+(d.on?'':'off ')+(wide&&!S.select&&cur===d.id?'sel':'');
+const body=`<span class="tile">${I(d.icon)}</span><span><b>${esc(d.name)}</b><small class="num">${NET+d.ip}, ${esc(d.isnew?d.type:vend(d))}</small></span><span class="e">${d.on&&!d.isnew&&!d.blk?(d.ports.length&&d.scan?d.ports.length+' open':''):status(d)}</span>`;
+return S.select?`<button class="row ${c}" role="checkbox" aria-checked="${S.select.includes(d.id)}" ${at('mark',d.id)}>${body}<span class="box">${I('check')}</span></button>`:`<button class="row ${c}" ${at('go','device-'+d.id)}>${body}${I('next')}</button>`};
+const n=v.filter(d=>d.isnew),k=v.filter(d=>!d.isnew);
+return `<div class="band"><div class="top"><h1>${S.disc?on:D.filter(d=>d.on).length} online${tag('devices')}</h1><button class="net" ${at('sheet','iface')}>${I(S.iface==='wifi'?'wifi':'plug')}${S.iface==='wifi'?'Home Wi-Fi':'Ethernet'}</button></div>
+${map()}<div class="keys">${S.disc?`<span class="num">Checking ${NET}${Math.min(254,S.disc.n)} of 254</span>`:`<span><i class="d"></i>Online</span><span><i class="n"></i>New</span><span><i class="o"></i>No answer</span><span class="num">192.168.1.0/24</span>`}</div></div>
+<div class="srch"><label for="q">${I('search')}<input id="q" type="search" value="${esc(S.q)}" placeholder="Search devices" aria-label="Search devices"></label><button class="btn" ${at('select')}>${S.select?'Cancel':'Select'}</button></div>
+${chips('filter',[['all','All '+ds.length],['on','Online '+on],['new','New '+ds.filter(d=>d.isnew).length],['off','No answer '+(ds.length-on)]])}
+<div class="rows">${n.length?`<h3 class="gh">Not approved yet</h3>${n.map(r).join('')}`:''}${n.length&&k.length?'<h3 class="gh">Known devices</h3>':''}${k.map(r).join('')}</div>
+${v.length?'':`<p class="empty">${S.disc?'Waiting for the first answer.':'No device matches. Change the search or the filter.'}</p>`}
+<div class="dock">${S.select?btn('All','markall','','x')+btn(`Scan ports (${S.select.length})`,'sheet','scan','go','plug'):S.disc?btn('Stop search','stopdisc','','','x'):btn('Find devices','disc','','go','scan')}</div>`},
+tools(){return band('tools','Tools','Check connections from this '+(S.plat==='windows'?'PC':'phone'))+`<div class="rows">${[['ping','pulse','Ping monitor','Response time and packet loss'],['trace','route','Traceroute','Every hop on the way'],['dns','globe','DNS and WHOIS','Names, addresses and owners'],['wifi','wifi','Wi-Fi channels','Signal and crowded channels'],['wake','power','Wake a device','Turn on a sleeping computer'],['speed','speed','Speed test',`Last result ${SPEED.at(-1)} Mbit/s`]].map(([r,i,t,s])=>row(i,t,s,'go',r,'',sel(r))).join('')}</div>`},
+activity(){if(!S.agent)return band('activity','Activity','Joined, left and changed devices')+`<div class="in">${needAgent('It watches the network all day, also when this app is closed.')}</div>`;
+const v=EV.filter(e=>S.evf==='all'||e.k===S.evf),q=(S.f.evq||'').toLowerCase(),w=v.filter(e=>!q||(e.x+e.s).toLowerCase().includes(q));let day='';
+return band('activity','Activity','Watched by the agent on Raspberry Pi')+`<div class="rows">${row('people','People',S.o.presence?'Alex is home, Sam is away':'Presence history is off','go','people','',sel('people'))}${row('bell','Alerts',alertSum(),'go','alerts','',sel('alerts'))}</div>
+<div class="srch"><label for="evq">${I('search')}<input id="evq" type="search" value="${esc(S.f.evq||'')}" placeholder="Search activity" aria-label="Search activity"></label></div>${chips('evf',[['all','All'],['join','Joined'],['left','Left'],['change','Changed'],['act','Actions']])}
+<div class="rows">${w.map(e=>{const h=e.day!==day?`<h3 class="gh">${e.day}</h3>`:'';day=e.day;return h+row(e.i,e.x,e.s,e.d?'go':'nop',e.d?'device-'+e.d:'',e.t,e.h?'hot':'')}).join('')||'<p class="empty">No activity of this kind.</p>'}</div>`},
+protect(){const n=news().length;return band('protect','Protect','Checks, and control over who is online')+`<div class="rows"><h3 class="gh">Checks</h3>${row('router','Router check','2 things to fix','go','gateway','',sel('gateway'))}${row('camera','Cameras and smart devices',news().some(d=>d.id==='cam')?'1 possible camera is new':'1 possible camera','go','cameras','',sel('cameras'))}${row('protect','Network watch',S.agent?'No attack signs now':'Access points only','go','watch','',sel('watch'))}
+<h3 class="gh">Control</h3>${row('ban','Access',n?`${n} waiting for approval`:'Nobody waiting','go','access',n?n+' new':'',sel('access')+(n?' hot':''))}${row('clock','Schedules',SCH.filter(s=>s.on).length+' active','go','schedules','',sel('schedules'))}</div>`},
+more(){return band('more','More','NetworkScanner '+(S.plat==='windows'?'for Windows':'for Android'))+`<div class="rows">${[['agent','agent','Agent',S.agent?'Raspberry Pi, connected':'Not paired'],['network','wifi','Network',S.iface==='wifi'?'Home Wi-Fi, 192.168.1.0/24':'Ethernet, 192.168.1.0/24'],['scanning','tune','Scanning','Probes, limits and vendor data'],['export','file','Export','CSV, JSON or PDF'],['sites','site','Sites and accounts','1 site, 2 people'],['api','code','API and home automation',S.agent?'REST and live events':'Needs an agent'],['about','info','About','Permission, privacy and version']].map(([r,i,t,s])=>row(i,t,s,'go',r,'',sel(r))).join('')}</div>`}};
+const defs={tools:'ping',activity:'people',protect:'gateway',more:'agent'};
+const sel=r=>wide&&(S.route===r||defs[S.route]===r)?'sel':'';
+const defDev=()=>news()[0]?.id||'router';
+const alertSum=()=>[S.o.joined&&'new devices',S.o.left&&'critical devices',S.o.gate&&'router changes'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())||'All alerts are off';
+
+const portRow=p=>`<div class="port"><b class="num">${p.n}</b><span><b>${esc(p.s)}</b><br><small>${esc(p.b)}</small></span>${p.w?'<span class="tag h">Not encrypted</span>':''}</div>`;
+const devName=()=>dev(S.ping.to);
+
+/* detail panes */
+const T={
+device(id){const d=dev(id);if(!d)return head('device','Device not found');
+const acts=`<div class="btns">${btn('Scan ports','scan1',id,'go','plug')}${btn('Ping','pingto',id,'','pulse')}${!d.on?btn('Wake','wake',id,'','power'):d.prot?'':d.blk?btn('Allow again','unblock',id,'','check'):btn('Pause','sheet','pause:'+id,'','pause')}</div>`;
+let b='';
+if(S.seg==='overview')b=`${d.isnew?note('warn',`<b>First seen ${esc(d.first.toLowerCase())}.</b> Do you know this device?`,1,`<div class="btns">${btn('Approve','approve',id)}${btn('Block','sheet','block:'+id,'warn')}</div>`):''}
+${d.merge?note('info',`<b>This may be ${esc(dev(d.merge).name)}.</b> Phones can change their MAC address. Merge only if you are sure.`,0,`<div class="btns">${btn('Same device','merge',id)}${btn('Different','nomerge',id)}</div>`):''}
+<div class="stack"><h3>${esc(d.type)}, ${d.manual?'set by you':d.conf+'% sure'}</h3>${d.manual?'':`<div class="bar"><i style="width:${d.conf}%"></i></div>`}<small>${d.ev.map(esc).join('. ')}.</small></div>
+${dl([['Address',`<span class="num">${NET+d.ip}</span>`],['MAC',`<span class="num">${mac(d)}</span>${d.rnd&&canMac()?' <span class="tag">Random</span>':''}`],['Vendor',esc(vend(d))],['System',esc(d.os)],['Place',esc(d.loc||'Not set')],['Belongs to',esc(d.who||'Nobody')],['First seen',esc(d.first)],['Last seen',d.on?'Now':esc(d.seen)],['Notes',esc(d.notes||'None')]])}
+${canMac()?'':note('lock','Android hides MAC addresses and vendors. A paired agent can read them.',0,btn('Pair an agent','sheet','pair'))}`;
+if(S.seg==='ports'){const j=S.job&&S.job.ids.includes(id);b=j?`<p class="s">Scanning now. Open ports appear here as they are found.</p>${S.job.found.filter(x=>x.id===id).map(x=>portRow(x.p)).join('')}`:d.scan?`<div class="figs"><div><b class="num">${d.ports.length}</b><small>open</small></div><div><b class="num">${d.closed??(d.scan==='Quick'?100-d.ports.length:1100-d.ports.length)}</b><small>closed</small></div><div><b class="num">${d.filt??0}</b><small>no answer</small></div></div><div>${d.ports.map(portRow).join('')||'<p class="empty">No open port found.</p>'}</div><small>${d.scan} scan, ${d.when||'today at 9:02'}. TCP only.</small>`:`<p class="empty">The ports of this device have not been scanned yet.</p>${btn('Scan ports','scan1',id,'go full','plug')}`}
+if(S.seg==='history')b=`<div class="rows">${EV.filter(e=>e.d===id).map(e=>`<div class="row ${e.h?'hot':''}"><span class="tile">${I(e.i)}</span><span><b>${esc(e.x)}</b><small>${esc(e.s)}</small></span><span class="e">${e.day==='Today'?e.t:e.day+', '+e.t}</span></div>`).join('')||'<p class="empty">Nothing has changed since this device was first seen.</p>'}</div>`;
+if(S.seg==='control')b=`${d.prot?note('lock',`This is ${d.prot}. It can never be blocked or paused.`):!S.agent?needAgent('Blocking and pausing run there, because this app is not always open.'):`<div class="btns">${d.blk?btn('Allow again','unblock',id,'','check'):btn('Pause','sheet','pause:'+id,'','pause')+btn('Block','sheet','block:'+id,'warn','ban')}</div>`}
+<div class="rows"><button class="row" role="switch" aria-checked="${!!d.crit}" ${at('dt',id+':crit')}><span class="t"><b>Critical device</b><small>Alert me when it stops answering</small></span><span class="sw"></span></button><button class="row" role="switch" aria-checked="${!!d.skip}" ${at('dt',id+':skip')}><span class="t"><b>Do not scan ports</b><small>For fragile devices that react badly to scans</small></span><span class="sw"></span></button></div>${btn('Forget this device','forget',id,'warn')}`;
+return `<div class="dh"><button class="ib back" aria-label="Back" ${at('back')}>${I('back')}</button><div><h2 tabindex="-1">${esc(d.name)}${tag('device')}</h2><span class="s num">${NET+d.ip}, ${status(d).toLowerCase()}</span></div><button class="ib" aria-label="Edit device" ${at('sheet','edit:'+id)}>${I('edit')}</button></div>
+<div class="in">${acts}${seg('seg',[['overview','Overview'],['ports','Ports'],['history','History'],['control','Control']])}${b}</div>`},
+results(){const r=S.last;if(!r)return head('results','Port scan')+'<div class="in"><p class="empty">No scan yet.</p></div>';
+const n=r.ids.reduce((s,i)=>s+dev(i).ports.length,0);
+return head('results',`${n} open ports`,`${r.name} scan of ${r.ids.length} ${r.ids.length>1?'devices':'device'}${r.part?', stopped early':''}`)+`<div class="in">${r.ids.map(dev).map(d=>`<div><button class="row" ${at('goports',d.id)}><span class="tile">${I(d.icon)}</span><span><b>${esc(d.name)}</b><small>${NET+d.ip}</small></span><span class="e">${d.ports.length} open</span>${I('next')}</button>${d.ports.map(portRow).join('')}</div>`).join('')}<div class="btns">${btn('Scan again','again','','go')}${btn('Export','sheet','export')}</div></div>`},
+ping(){const p=S.ping,ok=p.v.filter(v=>v!=null),av=ok.reduce((a,b)=>a+b,0)/(ok.length||1),jit=ok.slice(1).reduce((a,v,i)=>a+Math.abs(v-ok[i]),0)/Math.max(1,ok.length-1),mx=Math.max(15,...ok),h=S.hov;
+return head('ping','Ping monitor')+`<div class="in"><button class="pick" ${at('sheet','target')}><span><small>Target</small><b>${esc(devName().name)}, ${NET+devName().ip}</b></span>${I('next')}</button>
+<div><span class="hero num">${ok.length?ok.at(-1):'–'}<small> ms</small></span></div>
+<div class="cols" data-chart="ping" role="img" aria-label="Response time of the last ${p.v.length} pings">${p.v.map((v,i)=>`<i class="${v==null?'l':''} ${h===i?'at':''}" style="${v==null?'':`height:${v/mx*100}%`}"></i>`).join('')}</div>
+<small class="num">${h!=null&&h<p.v.length?`Ping ${h+1}: ${p.v[h]==null?'no answer':p.v[h]+' ms'}`:`Last ${p.v.length} pings, scale 0 to ${mx} ms. Dashed means no answer.`}</small>
+<div class="figs"><div><b class="num">${av.toFixed(1)}</b><small>average ms</small></div><div><b class="num">${jit.toFixed(1)}</b><small>jitter ms</small></div><div><b class="num">${Math.round((p.v.length-ok.length)/(p.v.length||1)*100)}%</b><small>packet loss</small></div></div>
+${btn(p.on?'Stop':'Start','ping','',p.on?'full':'go full',p.on?'x':'play')}</div>`},
+trace(){const H=[['Home router','192.168.1.1',3],['Provider access','100.64.0.1',9],['Provider core','203.0.113.14',12],['No answer','',null],['Exchange point','198.51.100.7',17],['Example network','198.51.100.90',19],['example.com','192.0.2.44',20]].slice(0,S.trace);
+return head('trace','Traceroute')+`<div class="in">${inp('trt','Destination','example.com')}${btn(S.trace<7?'Tracing':'Trace','trace','','go full')}<div class="rows">${H.map(([n,i,m],k)=>`<div class="row"><span class="tile"><b class="num">${k+1}</b></span><span><b>${n}</b><small class="num">${i||'This hop does not reply. That is common.'}</small>${m?`<span class="bar" style="display:block;margin-top:6px"><i style="width:${m*4.500}%"></i></span>`:''}</span><span class="e num">${m?m+' ms':''}</span></div>`).join('')}</div></div>`},
+dns(){const R={lookup:[['IPv4','192.0.2.44'],['IPv6','2001:db8::44'],['Mail','mail.example.com'],['Name servers','ns1.example.com, ns2.example.com'],['Answered by','192.168.1.1 in 8 ms']],reverse:[['Address','192.0.2.44'],['Name','web.example.com'],['Answered by','192.168.1.1 in 11 ms']],whois:[['Domain','example.com'],['Registered','14 Aug 1995'],['Expires','13 Aug 2026'],['Registrar','Sample Registrar'],['Source','RDAP']]};R.whois[2][1]='13 Aug 2027';
+return head('dns','DNS and WHOIS')+`<div class="in">${seg('dnsm',[['lookup','Lookup'],['reverse','Reverse'],['whois','WHOIS']])}${S.dnsm==='reverse'?inp('rev','IP address','192.0.2.44'):inp('dom','Domain','example.com')}${btn('Look up','dns','','go full')}${S.dnsr?dl(R[S.dnsm]):'<p class="empty">Asking the server.</p>'}</div>`},
+wifi(){const N=S.band==='2.4'?[['Home Wi-Fi',6,-48,1],['Neighbour A',1,-71],['Neighbour B',6,-66],['Neighbour C',11,-79]]:[['Home Wi-Fi',44,-55,1],['Neighbour A',100,-82]];
+const lo=S.band==='2.4'?-1:30,hi=S.band==='2.4'?15:116,hw=S.band==='2.4'?2:6,X=c=>20+(c-lo)/(hi-lo)*400,Y=s=>24+(-s-40)/55*140;
+const svg=`<svg class="wifi" viewBox="0 0 440 200" role="img" aria-label="Networks by channel and signal">${[...N].reverse().map(([n,c,s,m])=>`<path d="M${X(c-hw)} 170Q${X(c)} ${2*Y(s)-170} ${X(c+hw)} 170" fill="${m?'var(--blue)':'var(--mut)'}" fill-opacity=".18" stroke="${m?'var(--blue)':'var(--mut)'}" stroke-width="2"/>`).join('')}<path d="M20 170H420" stroke="var(--line)"/>${N.map(([n,c,s,m])=>`<text text-anchor="middle" class="${m?'me':''}" x="${X(c)}" y="${Y(s)-6+(n==='Neighbour B'?58:0)}">${n}</text>`).join('')}${[...new Set(N.map(n=>n[1]))].map(c=>`<text text-anchor="middle" x="${X(c)}" y="192">${c}</text>`).join('')}</svg>`;
+return head('wifi','Wi-Fi channels')+`<div class="in">${seg('band',[['2.4','2.4 GHz'],['5','5 GHz']])}${note('info',S.band==='2.4'?'<b>Channel 6 is shared with Neighbour B.</b> Channel 11 has the weakest neighbour, so try that one.':'<b>Channel 44 is free.</b> No change needed.')}${svg}<div class="rows">${N.map(([n,c,s,m])=>`<div class="row"><span class="tile">${I('wifi')}</span><span><b>${n}${m?', connected':''}</b><small>Channel ${c}</small></span><span class="e num">${s} dBm</span></div>`).join('')}</div>${S.plat==='android'?'<small>Android limits how often apps may scan Wi-Fi. This view updates about every 30 seconds.</small>':''}</div>`},
+wake(){return head('wake','Wake a device')+`<div class="in"><p>Works for computers with Wake-on-LAN turned on. Phones and most consoles do not react.</p>${canMac()?`<div class="rows">${['thispc','nas','console'].map(dev).filter(Boolean).map(d=>`<div class="row"><span class="tile">${I(d.icon)}</span><span><b>${esc(d.name)}</b><small class="num">${d.mac}</small></span>${btn('Wake','wake',d.id,d.on?'':'go')}</div>`).join('')}</div>`:note('lock','Android hides MAC addresses. Enter one by hand, or pair an agent.',0,btn('Pair an agent','sheet','pair'))}${inp('wmac','MAC address','','00:11:32:A8:19:C4')}${btn('Send wake signal','wakemac','','full')}</div>`},
+speed(){const s=S.sp,r=s?.run,h=S.hov,mx=300;return head('speed','Speed test')+`<div class="in"><div><span class="hero num">${s?s.v:SPEED.at(-1)}<small> Mbit/s</small></span><br><span class="s">${r?s.ph:'Download, latest result'}</span></div>${r?`<div class="bar"><i style="width:${s.p}%"></i></div>`:''}
+<div class="figs"><div><b class="num">${r&&s.p<100?'–':42}</b><small>upload Mbit/s</small></div><div><b class="num">${r&&s.p<10?'–':14}</b><small>ping ms</small></div><div><b class="num">${r&&s.p<10?'–':2}</b><small>jitter ms</small></div></div>${btn(r?'Stop':'Start test','speed','',r?'full':'go full',r?'x':'play')}
+<h3>Earlier downloads</h3><div class="cols" data-chart="speed" style="gap:8px" role="img" aria-label="Download speed of the last ${SPEED.length} tests">${SPEED.map((v,i)=>`<i class="${h===i?'at':''}" style="max-width:none;height:${v/mx*100}%"></i>`).join('')}</div><small class="num">${h!=null&&h<SPEED.length?`Test ${h+1}: ${SPEED[h]} Mbit/s`:'Scale 0 to 300 Mbit/s, newest on the right.'}</small>${inp('sps','Test server','https://speed.example.net')}</div>`},
+people(){if(!S.agent)return head('people','People')+`<div class="in">${needAgent('It notices when the phones of your household come and go.')}</div>`;
+return head('people','People')+`<div class="in">${S.o.presence?`<div class="rows">${[['Alex','Home since 17:52 yesterday','pixel'],['Sam','Away since 8:12 today','iphone']].map(([n,s,d])=>`<button class="row" ${at('go','device-'+d)}><span class="tile">${I('people')}</span><span><b>${n}</b><small>${s}</small></span><span class="e">${esc(dev(d)?.name||'')}</span>${I('next')}</button>`).join('')}</div>${btn('Add a person','sheet','person','','plus')}`:'<p class="empty">Presence history is off. Nothing is recorded.</p>'}<div class="rows">${sw('presence','Keep presence history','Deleted after 30 days. This is personal data, so tell the people you add.')}</div>${btn('Delete all presence history','presdel','','warn')}</div>`},
+alerts(){return head('alerts','Alerts')+`<div class="in">${S.agent?`<h3 class="gh">Tell me when</h3><div class="rows">${sw('joined','A new device joins','Within two scan intervals')}${sw('left','A critical device stops answering','After 4 missed checks')}${sw('gate','The router changes its MAC address','Can be a sign of an attack')}</div><h3 class="gh">Send to</h3><div class="rows">${sw('push','Phone','Through your own ntfy server')}${sw('hook','Webhook','Calls a web address you choose')}${sw('mqtt','MQTT','For home automation')}${sw('mail','Email','Through your mail server')}</div>${btn('Send a test alert','test','','full','bell')}`:needAgent('Alerts come from the agent, also when this app is closed.')}</div>`},
+gateway(){const r=[['warn','UPnP can open ports','Any device can open the router to the internet. Turn UPnP off in the router settings.',1],['warn','Old TLS 1.0 is accepted','Update the router software, then check again.',1],['check','Login page is encrypted','HTTP redirects to HTTPS.'],['check','Telnet is closed','Port 23 does not answer.'],['check','SSH is closed','Port 22 does not answer.']];
+return head('gateway','Router check','Home router, 192.168.1.1')+`<div class="in">${S.gw?`<div class="rows">${r.map(([i,t,s,h])=>`<div class="row ${h?'hot':''}"><span class="tile">${I(i)}</span><span><b>${t}</b><small>${s}</small></span></div>`).join('')}</div>${note('info','Still using the password from the router label? Change it. This check never tries passwords.')}`:'<p class="empty">Checking the router.</p>'}${btn('Check again','gw','','go full')}</div>`},
+cameras(){const c=dev('cam');return head('cameras','Cameras and smart devices')+`<div class="in">${S.camr?`${c?`<div class="rows">${row('camera',c.name,'Possible camera, '+c.conf+'% sure','go','device-cam',NET+c.ip,c.isnew?'hot':'')}</div><small>${c.ev.join('. ')}.</small>`:'<p class="empty">No possible camera found.</p>'}<h3 class="gh">Smart devices</h3><div class="rows">${['tv','speaker','lamp'].map(dev).filter(Boolean).map(d=>row(d.icon,d.name,d.type,'go','device-'+d.id)).join('')}</div>${canMac()?'':note('lock','Without an agent, the vendor clue is missing. Some cameras may not be recognised.')}`:'<p class="empty">Looking for video ports and camera answers.</p>'}${note('info','A camera that is off, or on another network, cannot be found.')}${btn('Look again','camscan','','go full')}</div>`},
+watch(){return head('watch','Network watch')+`<div class="in"><div class="rows">${[['router','Router address','The MAC address has not changed',1],['warn','Duplicate answers','No address is claimed twice',1],['wifi','Copied Wi-Fi name','2 access points, both known']].map(([i,t,s,a])=>`<div class="row"><span class="tile">${I(a&&!S.agent&&S.plat==='android'?'lock':i)}</span><span><b>${t}</b><small>${a&&!S.agent&&S.plat==='android'?'Needs a paired agent':s}</small></span></div>`).join('')}</div>${S.agent?`<div class="rows">${sw('watch','Watch all the time','Runs on the agent')}</div>`:needAgent('Without it, these are checked only while the app is open.')}<h3 class="gh">Known access points</h3><div class="rows"><div class="row"><span class="tile">${I('wifi')}</span><span><b>Hallway</b><small class="num">3C:A6:2F:10:4B:02</small></span></div><div class="row"><span class="tile">${I('wifi')}</span><span><b>Upstairs repeater</b><small class="num">3C:A6:2F:88:D1:30</small></span></div></div></div>`},
+access(){if(!S.agent)return head('access','Access')+`<div class="in">${needAgent('It asks your router to block or pause devices.')}</div>`;const n=news(),b=D.filter(d=>d.blk);
+return head('access','Access','Through the router, by the agent')+`<div class="in"><h3 class="gh">Waiting for approval</h3>${n.map(d=>`<div class="stack"><button class="row hot" ${at('go','device-'+d.id)}><span class="tile">${I(d.icon)}</span><span><b>${esc(d.name)}</b><small>${esc(d.type)}, ${NET+d.ip}</small></span>${I('next')}</button><div class="btns">${btn('Approve','approve',d.id)}${btn('Block','sheet','block:'+d.id,'warn')}</div></div>`).join('')||'<p class="s">Nobody is waiting.</p>'}
+<h3 class="gh">Blocked or paused</h3><div class="rows">${b.map(d=>`<div class="row"><span class="tile">${I(d.icon)}</span><span><b>${esc(d.name)}</b><small>${d.blk==='paused'?'Paused '+d.until:'Blocked'}</small></span>${btn('Allow','unblock',d.id)}</div>`).join('')||'<p class="s">No device is blocked.</p>'}</div>
+<div class="rows">${sw('quar','Block new devices until approved',S.o.quar?'On. New devices have no internet until you approve them.':'Off. You are only notified.')}</div>${note('info','Blocking is not a security wall. A device can return with a new random MAC address.')}</div>`},
+schedules(){return head('schedules','Schedules')+`<div class="in">${S.agent?`<div class="rows">${SCH.map((s,i)=>`<button class="row" role="switch" aria-checked="${!!s.on}" ${at('sch',i)}><span class="t"><b>${esc(s.n)}</b><small>${esc(s.d)} offline, ${esc(s.w)}</small></span><span class="sw"></span></button>`).join('')}</div>${btn('Add a schedule','sheet','sched','go full','plus')}`:needAgent('Schedules must run when this app is closed.')}</div>`},
+agent(){return head('agent','Agent')+`<div class="in">${S.agent?`${dl([['Runs on','Raspberry Pi'],['Address','<span class="num">192.168.1.10:8443</span>'],['Connection','Encrypted, certificate pinned'],['Running for','12 days'],['Checks every','5 minutes']])}<p>The agent watches the network all day. It reads MAC addresses that Android hides, sends alerts and controls access.</p>${btn('Remove pairing','unpair','','warn')}`:`<p>An agent is a small service on a computer that stays on. It adds:</p><div class="rows">${[['activity','Activity and alerts'],['router','MAC addresses and vendors on Android'],['ban','Block, pause and schedules']].map(([i,t])=>`<div class="row"><span class="tile">${I(i)}</span><span><b>${t}</b></span></div>`).join('')}</div>${btn('Pair an agent','sheet','pair','go full')}<small>Runs as a Windows service, on Linux or in Docker on Linux.</small>`}</div>`},
+network(){return head('network','Network')+`<div class="in">${ifaces()}${dl([['Addresses','192.168.1.0/24, 254 hosts'],['Router','192.168.1.1'],['This device','192.168.1.'+(S.plat==='windows'?31:42)],['IPv6','Yes, found by multicast']])}<small>The app warns you before it scans a network larger than /22.</small></div>`},
+scanning(){return head('scanning','Scanning')+`<div class="in"><div class="rows">${sw('names','Look up names and services','mDNS, UPnP, NetBIOS and SNMP')}${sw('ipv6','Find IPv6 devices','By multicast')}</div>${dl([['Connections',S.plat==='windows'?'Up to 200 at once':'Up to 64 at once'],['Scan method','TCP connect'],['SYN scan',S.agent?'Available through the agent':S.plat==='windows'?'Needs Npcap or an agent':'Needs an agent'],['Vendor list','18 Dec 2026']])}${btn('Update vendor list','oui','','full')}</div>`},
+export(){return head('export','Export')+`<div class="in">${expForm()}</div>`},
+sites(){return head('sites','Sites and accounts')+`<div class="in"><div class="rows"><div class="row"><span class="tile">${I('site')}</span><span><b>Home</b><small>1 agent, ${D.length} devices</small></span><span class="e">This site</span></div></div>${note('info','To see several sites together, connect to your own hub. Agents connect outwards, so no port needs to be opened.',0,btn('Connect to a hub','sheet','hub'))}<h3 class="gh">People with access</h3><div class="rows">${[['Alex','Owner'],['Sam','Viewer']].map(([n,r])=>`<div class="row"><span class="tile">${I('people')}</span><span><b>${n}</b><small>${r==='Owner'?'Can change everything':'Can look, not change'}</small></span><span class="e">${r}</span></div>`).join('')}</div></div>`},
+api(){return head('api','API and home automation')+`<div class="in">${S.agent?`${dl([['REST','https://192.168.1.10:8443/api'],['Live events','wss://192.168.1.10:8443/events'],['Description','OpenAPI']])}<h3 class="gh">Access tokens</h3><div class="rows"><div class="row"><span class="tile">${I('lock')}</span><span><b>Home automation</b><small>Read only, last used today</small></span></div></div>${btn('Create a token','token','','full','plus')}`:needAgent('The API is part of the agent.')}</div>`},
+about(){return head('about','About')+`<div class="in">${note('warn','Scan only networks you own or are permitted to test.')}<p>Devices, names and scan results stay on this device${S.agent?' and on your agent':''}. "Devices found" is never a complete list: a device that answers no probe stays invisible.</p>${dl([['Version','Clickdummy'],['Platform',S.plat==='windows'?'Windows 10 or 11':'Android 10 or later']])}${btn('Show the first start again','firstrun','','full')}</div>`}};
+const ifaces=()=>`<div class="stack" role="radiogroup" aria-label="Network">${pick(S.iface==='wifi','Home Wi-Fi','192.168.1.0/24','iface','wifi')}${S.plat==='windows'?pick(S.iface==='eth','Ethernet','192.168.1.0/24','iface','eth'):''}<button class="pick" disabled style="opacity:.6"><span><b>VPN</b><small>10.8.0.0/16 is too large to scan</small></span></button></div>`;
+const expForm=()=>`<div class="stack" role="radiogroup" aria-label="Format">${pick(S.fmt==='CSV','CSV','For spreadsheets','set','fmt:CSV')}${pick(S.fmt==='JSON','JSON','For other programs','set','fmt:JSON')}${pick(S.fmt==='PDF','PDF','A report to print or send','set','fmt:PDF')}</div>${note('info',`Contains names, addresses and open ports of ${D.length} devices. Share it with care.`)}${btn('Export '+S.fmt,'export','','go full','file')}`;
+
+/* sheets */
+const PR={quick:['Quick','About 100 common ports',100],standard:['Standard','1 to 1024, plus common high ports',1100],full:['Full','All 65,535 ports, takes much longer',65535],custom:['Custom','Choose your own ports',0]};
+const Q={
+scan(){const n=S.sheet.ids.length;return[`Scan ports`,`<p class="s">${n===1?esc(dev(S.sheet.ids[0]).name):n+' devices'}</p><div class="stack" role="radiogroup" aria-label="Profile">${Object.entries(PR).map(([k,p])=>pick(S.prof===k,p[0],p[1],'set','prof:'+k)).join('')}</div>${S.prof==='custom'?inp('range','Ports','1-1024, 8080'):''}${S.sheet.err?note('warn',S.sheet.err,1):''}<h3>Method</h3>${seg('meth',[['connect','Connect'],['syn','SYN']])}<small>${S.meth==='connect'?'Works everywhere, without special rights.':canSyn()?'Runs on the agent. Faster and less visible in logs.':S.plat==='windows'?'Needs Npcap or a paired agent. Choose Connect for now.':'Needs a paired agent. Choose Connect for now.'}</small>${S.meth==='syn'&&!canSyn()?'':btn('Start scan','startscan','','go full','plug')}`]},
+edit(id){const d=dev(id);return['Edit device',`${inp('ename','Name',d.name)}${inp('eloc','Place',d.loc,'For example Kitchen')}${inp('ewho','Belongs to',d.who||'','Nobody')}<div class="f">Type<div class="chips">${[['router','Router'],['laptop','Computer'],['phone','Phone'],['tv','TV'],['camera','Camera'],['printer','Printer'],['nas','Network storage'],['speaker','Speaker'],['bulb','Smart home'],['game','Game console']].map(([i,t])=>`<button aria-pressed="${(S.sheet.icon||d.icon)===i}" ${at('eicon',i+':'+t)}>${t}</button>`).join('')}</div></div><label class="f" for="enote">Notes<textarea id="enote">${esc(S.f.enote??d.notes??'')}</textarea></label>${btn('Save','saveedit',id,'go full')}`]},
+iface(){return['Choose a network',ifaces()+btn('Done','close','','go full')]},
+target(){return['Ping target',`<div class="rows">${D.filter(d=>d.on).map(d=>row(d.icon,d.name,NET+d.ip,'target',d.id)).join('')}</div>`]},
+pause(id){const d=dev(id);return['Pause '+d.name,S.agent?`<p>The device loses internet access for this time. You can end it early.</p><div class="stack">${['30 minutes','1 hour','2 hours','Until tomorrow at 6:00'].map(t=>btn(t,'pause',id+':'+t,'full')).join('')}</div>`:needAgent('Pausing runs on the agent.')]},
+block(id){const d=dev(id);return[`Block ${d.name}?`,S.agent?`<p>${esc(d.name)} at ${NET+d.ip} loses internet access until you allow it again. The router does the blocking.</p>${btn('Block device','block',id,'go full','ban')}${btn('Keep it online','close','','full')}`:needAgent('Blocking runs on the agent.')]},
+pair(){return['Pair an agent',S.pairStep===0?`<p>Open the agent page on the computer where it runs. ${S.plat==='android'?'Point the camera at the QR code.':'Type the code shown there.'}</p>${S.plat==='android'?`<div class="cam">${I('scan')}</div>${btn('Simulate QR code','pairnext','','go full')}`:`${inp('pcode','Pairing code','','For example 482 913')}${btn('Continue','pairnext','','go full')}`}`:`<p>Agent found on <b>Raspberry Pi</b>. Compare this code with the agent page.</p><p class="hero num" style="font-size:52px">K7 · 4F · 92</p><p>Pair only if both codes are the same.</p>${btn('Codes match, pair','paired','','go full')}${btn('Codes differ','close','','full')}`]},
+sched(){return['Add a schedule',`${inp('sname','Name','','For example Homework')}<div class="f">Device<div class="chips">${D.filter(d=>!d.prot).map(d=>`<button aria-pressed="${(S.sheet.dev||'console')===d.id}" ${at('sdev',d.id)}>${esc(d.name)}</button>`).join('')}</div></div><div class="f">Offline on<div class="seg">${['Weekdays','Weekend','Every day'].map(t=>`<button aria-pressed="${(S.sheet.days||'Weekdays')===t}" ${at('sdays',t)}>${t}</button>`).join('')}</div></div><div class="btns" style="flex-wrap:nowrap"><label class="f" style="flex:1" for="sfrom">From<input type="time" id="sfrom" value="${esc(S.f.sfrom??'16:00')}"></label><label class="f" style="flex:1" for="sto">To<input type="time" id="sto" value="${esc(S.f.sto??'17:30')}"></label></div>${btn('Save schedule','savesched','','go full')}`]},
+export(){return['Export',expForm()]},
+person(){return['Add a person',`<p>Presence needs a phone that belongs to this person. Open the phone in Devices, choose Edit and fill in "Belongs to".</p>${btn('Go to devices','go','devices','go full')}`]},
+hub(){return['Connect to a hub',`${inp('huba','Hub address','','https://hub.example.net')}${btn('Connect','hub','','go full')}`]}};
+
+/* first start */
+const first=()=>{const last=S.plat==='android'?3:2,p=S.first;return `<div class="first"><div>${p===1?`${map()}<h2 tabindex="-1">See who is on your network</h2><p>NetworkScanner finds devices and shows their open ports.</p><button class="pick" role="checkbox" aria-checked="${S.agree}" ${at('agree')}><span><b>I own this network, or I am permitted to test it</b></span><span class="box">${I('check')}</span></button><div class="grow"></div><button class="btn go full" ${S.agree?'':'disabled'} ${at('step',2)}>Continue</button>`:p===2?`<h2 tabindex="-1">Which network?</h2><p>You are connected to more than one. You can change this later.</p>${ifaces()}<div class="grow"></div>${btn(last===2?'Find devices':'Continue','step',last===2?9:3,'go full')}`:`<h2 tabindex="-1">Allow local network access</h2><p>Android asks for permission before an app may talk to devices nearby. The app needs it to find them.</p><p>It does not read your location or your messages.</p><div class="grow"></div>${btn('Allow and find devices','step',9,'go full')}${btn('Not now','step',8,'full')}`}</div></div>`};
+
+/* render: builds the markup, then patches the live DOM so focus, scroll and taps survive updates */
+const morph=(a,b)=>{if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName||(a.dataset&&a.dataset.k!==b.dataset.k)){a.replaceWith(b);return}
+if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}if(a.nodeType!==1)return;
+for(const t of[...a.attributes])if(!b.hasAttribute(t.name))a.removeAttribute(t.name);
+for(const t of b.attributes)if(a.getAttribute(t.name)!==t.value)a.setAttribute(t.name,t.value);
+if(a.nodeName==='INPUT'){if(a!==document.activeElement||a.id!==b.id)a.value=b.value;return}
+if(a.nodeName==='TEXTAREA'){if(a!==document.activeElement)a.value=b.value;return}
+const x=[...a.childNodes],y=[...b.childNodes];y.forEach((n,i)=>x[i]?morph(x[i],n):a.append(n));x.slice(y.length).forEach(n=>n.remove())};
+const patch=(el,h)=>{const n=el.cloneNode(false);n.innerHTML=h;const x=[...el.childNodes],y=[...n.childNodes];y.forEach((c,i)=>x[i]?morph(x[i],c):el.append(c));x.slice(y.length).forEach(c=>c.remove())};
+const tabOf=r=>{r=r.startsWith('device-')?'device':r;return KIDS[r]?r:Object.keys(KIDS).find(k=>KIDS[k].includes(r))||'devices'};
+const render=()=>{
+$('stage').className='stage'+(S.plat==='android'?' phone':'');wide=app.clientWidth>=860;app.className='app'+(wide?' wide':'');
+$('dummy').className='dummy'+(S.menu?' open':'');
+patch($('dummy'),`<b>Clickdummy with sample data</b><button class="more" aria-expanded="${S.menu}" ${at('menu')}>${S.menu?'Close':'Options'}</button><div class="opts"><button aria-pressed="${S.plat==='windows'}" ${at('plat','windows')}>Windows</button><button aria-pressed="${S.plat==='android'}" ${at('plat','android')}>Android</button><button aria-pressed="${S.agent}" ${at('agent')}>Agent paired</button><button aria-pressed="${S.tags}" ${at('tags')}>Milestones</button><button ${at('firstrun')}>First start</button></div>`);
+const r=S.route,tab=tabOf(r),root=r===tab,open=S.sheet||S.first;
+const dr=root?(tab==='devices'?'device-'+defDev():defs[tab]):r;
+const det=(root&&!wide)||(!S.perm&&tab==='devices')?'':dr.startsWith('device-')?T.device(dr.slice(7)):T[dr]();
+const j=S.job,n=news().length;
+patch(app,`<main class="panes" ${open?'inert':''}><section class="pane" data-k="l-${tab}" aria-label="${tab}" ${!wide&&!root?'inert':''}>${L[tab]()}</section>${det||wide?`<section class="pane det" data-k="d-${dr}">${det}</section>`:''}</main>
+${j?`<div class="job" data-k="job" role="status"><div><span class="num">Ports: ${Math.floor(j.p)}%, ${j.found.length} open</span><div class="bar"><i style="width:${j.p}%"></i></div></div>${btn('Stop','stopjob')}</div>`:''}
+<nav data-k="nav" aria-label="Main" ${open?'inert':''}>${TABS.map(([k,t])=>`<button ${tab===k?'aria-current="page"':''} ${at('go',k)}><i>${I(k)}${k==='protect'&&n?`<em aria-label="${n} new">${n}</em>`:''}</i>${t}</button>`).join('')}</nav>
+${S.first?first():''}${sheet()}${S.toast?`<div class="toast" data-k="toast" role="status"><span>${esc(S.toast.t)}</span>${S.toast.b?`<button ${at('toast')}>${S.toast.b}</button>`:''}</div>`:''}`)};
+const sheet=()=>{if(!S.sheet)return'';const[t,b]=Q[S.sheet.t](S.sheet.id);return `<div class="shade" data-k="shade" data-a="shade"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t)}" tabindex="-1" data-a="nop"><div class="hd"><h2>${esc(t)}</h2><button class="ib" aria-label="Close" ${at('close')}>${I('x')}</button></div>${b}</div></div>`};
+
+/* behaviour */
+const toast=(t,b,f)=>{clearTimeout(timer.t);S.toast={t,b,f};timer.t=setTimeout(()=>{S.toast=null;render()},b?7000:4000)};
+const log=(x,s,d,i='edit')=>{const n=new Date();EV.unshift({t:n.getHours()+':'+String(n.getMinutes()).padStart(2,'0'),day:'Today',k:'act',i,x,s,d})};
+const go=r=>{S.sheet=null;S.hov=null;if(location.hash.slice(1)===r)route();else location.hash=r};
+const known=r=>r.startsWith('device-')?!!dev(r.slice(7)):!!KIDS[r]||(r!=='device'&&!!T[r]);
+const route=()=>{const r=location.hash.slice(1);S.route=known(r)?r:'devices';S.sheet=null;S.hov=null;if(S.route!=='devices'&&!S.route.startsWith('device-'))S.select=null;const same=lastRoute===S.route;if(!same&&S.route.startsWith('device-')&&!S.keep)S.seg='overview';S.keep=0;lastRoute=S.route;render();if(!same){const h=app.querySelector('.det h2');if(h&&!wide)h.focus({preventScroll:true})}};
+const openSheet=(t,id,x={})=>{opener=document.activeElement;S.sheet={t,id,...x};render();app.querySelector('.sheet')?.focus()};
+const close=()=>{S.sheet=null;render();if(opener?.isConnected)opener.focus()};
+const every=(k,ms,f)=>{clearInterval(timer[k]);timer[k]=setInterval(()=>{if(f()===false)clearInterval(timer[k]);render()},ms)};
+const later=(k)=>{S[k]=false;clearTimeout(timer[k]);timer[k]=setTimeout(()=>{S[k]=true;render()},900)};
+const inRange=(p,s)=>s.split(',').some(x=>{const[a,b]=x.split('-').map(Number);return p>=a&&p<=(b||a)});
+const badRange=s=>!s.split(',').every(x=>{const m=x.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);return m&&+m[1]>=1&&+(m[2]||m[1])<=65535&&+(m[2]||m[1])>=+m[1]});
+const count=s=>s.split(',').reduce((n,x)=>{const[a,b]=x.split('-').map(Number);return n+(b||a)-a+1},0);
+const endDisc=stop=>{clearInterval(timer.disc);S.disc=null;toast(stop?'Search stopped. Known devices are still listed.':`${D.filter(d=>d.on).length} devices found.`)};
+const discover=()=>{S.select=null;S.filter='all';S.q='';S.disc={n:0,found:[]};every('disc',90,()=>{const d=S.disc;if(!d)return false;d.n+=4;D.filter(x=>x.on&&x.ip<=d.n&&!d.found.includes(x.id)).forEach(x=>d.found.push(x.id));if(d.n>=254){endDisc();return false}})};
+const startJob=(ids,prof,range)=>{const all=ids.flatMap(id=>dev(id).all||(dev(id).all=dev(id).ports,dev(id).ports)).length;void all;
+const plan=ids.flatMap(id=>dev(id).all.filter(p=>prof==='custom'?inRange(p.n,range):prof==='quick'?p.n<20000:true).map(p=>({id,p})));
+S.job={ids,prof,range,p:0,found:[],plan};const speed=prof==='full'?.8:prof==='standard'?1.6:3;
+every('job',110,()=>{const j=S.job;if(!j)return false;j.p=Math.min(100,j.p+speed);while(j.found.length<Math.floor(j.plan.length*Math.min(1,j.p/92)))j.found.push(j.plan[j.found.length]);if(j.p>=100){endJob();return false}})};
+const endJob=part=>{const j=S.job;clearInterval(timer.job);S.job=null;const total=j.prof==='custom'?count(j.range):PR[j.prof][2],done=Math.round(total*j.p/100);
+j.ids.forEach(id=>{const d=dev(id);if(!d)return;d.ports=j.found.filter(x=>x.id===id).map(x=>x.p);d.scan=PR[j.prof][0];d.when=part?'stopped early':'just now';d.filt=Math.round((done-d.ports.length)*(id==='router'?.9:.02));d.closed=Math.max(0,done-d.ports.length-d.filt)});
+S.last={ids:j.ids.filter(dev),name:PR[j.prof][0],prof:j.prof,range:j.range,part};log(part?'Port scan stopped':'Port scan finished',`${j.found.length} open ports on ${j.ids.length} ${j.ids.length>1?'devices':'device'}`,j.ids.length===1?j.ids[0]:null,'plug');
+toast(`${part?'Stopped':'Done'}. ${j.found.length} open ports.`,'View',()=>{if(j.ids.length===1){S.keep=1;S.seg='ports';go('device-'+j.ids[0])}else go('results')})};
+const scanSheet=ids=>{const ok=ids.filter(i=>!dev(i).skip&&dev(i).on);if(S.job){toast('A port scan is already running.');render();return}if(!ok.length){toast(!ids.length?'Select at least one device.':dev(ids[0]).skip?'This device is set to "Do not scan ports".':'No answer from this device, so it cannot be scanned.');render();return}openSheet('scan',null,{ids:ok})};
+const wakeDev=d=>{log('Wake signal sent',d.name,d.id,'power');if(d.on){toast(`${d.name} is already online.`);return}toast(`Wake signal sent to ${d.name}.`);setTimeout(()=>{if(d.id==='console'||d.rnd){toast(`${d.name} did not answer. It may not support Wake-on-LAN.`)}else d.on=1;render()},2500)};
+
+const A={nop(){},shade(v,e){if(e.target.dataset.a==='shade')close()},close,go,back(){go(tabOf(S.route))},menu(){S.menu=!S.menu},
+plat(v){S.plat=v;if(v==='android')S.iface='wifi';S.perm=true;S.menu=false},agent(){S.agent=!S.agent},tags(){S.tags=!S.tags},firstrun(){S.first=1;S.agree=false;S.sheet=null;S.menu=false},
+agree(){S.agree=!S.agree},step(v){v=+v;if(v<8){S.first=v;return}S.first=0;S.perm=v===9;go('devices');if(S.perm)discover()},allow(){S.perm=true;discover()},
+set(v){const i=v.indexOf(':');S[v.slice(0,i)]=v.slice(i+1);S.hov=null;if(S.sheet)S.sheet.err=''},tog(k){S.o[k]=!S.o[k];if(k==='quar')log(S.o.quar?'New devices are now blocked':'New devices are only reported','Changed in Access',null,'ban')},iface(v){S.iface=v},
+disc(){discover()},stopdisc(){endDisc(1)},select(){S.select=S.select?null:[]},mark(id){const s=S.select;S.select=s.includes(id)?s.filter(x=>x!==id):[...s,id]},markall(){const on=D.filter(d=>d.on&&!d.skip).map(d=>d.id);S.select=S.select.length===on.length?[]:on},
+sheet(v){const[t,id]=v.split(':');if(t==='scan')return scanSheet(S.select||[]);if(t==='pair')S.pairStep=0;['ename','eloc','ewho','enote','sname','sfrom','sto'].forEach(k=>delete S.f[k]);openSheet(t,id)},
+scan1(id){scanSheet([id])},startscan(){const r=S.f.range??'1-1024, 8080';if(S.prof==='custom'&&badRange(r)){S.sheet.err='Enter ports from 1 to 65535, for example 22, 80 or 1-1024.';return}const ids=S.sheet.ids;S.sheet=null;S.select=null;startJob(ids,S.prof,r);if(ids.length===1){S.keep=1;S.seg='ports';go('device-'+ids[0])}},
+stopjob(){endJob(1)},again(){if(!S.job)startJob(S.last.ids,S.last.prof,S.last.range)},goports(id){S.keep=1;S.seg='ports';go('device-'+id)},toast(){const f=S.toast.f;S.toast=null;f()},
+approve(id){const d=dev(id);d.isnew=0;log(d.name+' approved','By you',id,'check');toast(`${d.name} approved.`,'Undo',()=>{d.isnew=1})},
+merge(id){const d=dev(id),o=dev(d.merge),i=D.indexOf(d);D.splice(i,1);toast(`Merged into ${o.name}.`,'Undo',()=>{D.splice(i,0,d)});go('device-'+o.id)},nomerge(id){dev(id).merge=null},
+saveedit(id){const d=dev(id),f=S.f;d.name=(f.ename??d.name).trim()||d.name;d.loc=f.eloc??d.loc;d.who=f.ewho??d.who;d.notes=f.enote??d.notes;if(S.sheet.icon){d.icon=S.sheet.icon;d.type=S.sheet.type;d.manual=1}close();toast('Saved.')},eicon(v){[S.sheet.icon,S.sheet.type]=v.split(':')},
+pause(v){const i=v.indexOf(':'),d=dev(v.slice(0,i)),t=v.slice(i+1);d.blk='paused';d.until=t.startsWith('Until')?t.toLowerCase():'for '+t;log(d.name+' paused',t,d.id,'pause');close();toast(`${d.name} paused.`,'Undo',()=>{d.blk=''})},
+block(id){const d=dev(id),was=d.isnew;d.blk='blocked';d.isnew=0;log(d.name+' blocked','Through the router',id,'ban');close();toast(`${d.name} blocked.`,'Undo',()=>{d.blk='';d.isnew=was})},unblock(id){const d=dev(id);d.blk='';log(d.name+' allowed again','By you',id,'check');toast(`${d.name} is allowed again.`)},
+dt(v){const[id,k]=v.split(':');dev(id)[k]=!dev(id)[k]},forget(id){const d=dev(id),i=D.indexOf(d);if(S.job?.ids.includes(id)){toast('Stop the port scan first.');return}D.splice(i,1);if(S.last)S.last.ids=S.last.ids.filter(x=>x!==id);if(S.ping.to===id)S.ping.to='router';toast(`${d.name} forgotten.`,'Undo',()=>{D.splice(i,0,d)});go('devices')},
+pingto(id){S.ping.to=id;S.ping.v=[];S.ping.on=false;A.ping();go('ping')},target(id){S.ping.to=id;S.ping.v=[];close()},
+ping(){const p=S.ping;p.on=!p.on;if(!p.on){clearInterval(timer.ping);return}every('ping',500,()=>{if(!p.on)return false;const d=dev(p.to);p.v=[...p.v,!d||!d.on||Math.random()<.04?null:Math.round((d.icon==='phone'?18:3)+Math.random()*(d.icon==='phone'?40:4))].slice(-40)})},
+trace(){S.trace=0;every('trace',450,()=>++S.trace<7)},dns(){later('dnsr')},gw(){later('gw')},camscan(){later('camr')},
+wake(id){wakeDev(dev(id))},wakemac(){toast(/^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test((S.f.wmac||'').trim())?'Wake signal sent.':'Enter a MAC address like 00:11:32:A8:19:C4.')},
+speed(){if(S.sp?.run){clearInterval(timer.speed);S.sp=null;return}S.sp={run:1,p:0,v:0,ph:'Measuring ping'};every('speed',100,()=>{const s=S.sp;if(!s)return false;s.p+=1.5;s.ph=s.p<10?'Measuring ping':s.p<60?'Measuring download':'Measuring upload';if(s.p>=10&&s.p<60)s.v=Math.round(234*Math.min(1,(s.p-8)/25)+Math.random()*8);if(s.p>=100){SPEED.push(s.v);SPEED.shift();S.sp=null;return false}})},
+presdel(){toast('Presence history deleted.')},test(){toast(S.o.push||S.o.hook||S.o.mqtt||S.o.mail?'Test alert sent.':'Choose at least one place to send alerts to.')},sch(i){SCH[i].on=!SCH[i].on},sdev(v){S.sheet.dev=v},sdays(v){S.sheet.days=v},
+savesched(){const f=S.f,s=S.sheet;SCH.push({n:f.sname?.trim()||'New schedule',w:`${s.days||'Weekdays'}, ${f.sfrom||'16:00'} to ${f.sto||'17:30'}`,d:dev(s.dev||'console')?.name||'Device',on:1});close();toast('Schedule saved.')},
+pairnext(){S.pairStep=1},paired(){S.agent=true;close();toast('Agent paired.')},unpair(){S.agent=false;toast('Pairing removed.','Undo',()=>{S.agent=true})},
+oui(){toast('Vendor list is up to date.')},export(){S.sheet=null;toast(`${S.fmt} export. The clickdummy does not create a file.`)},token(){toast('The finished app shows a new token once, here.')},hub(){close();toast('The clickdummy does not connect to a hub.')}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v,e);render()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')S.q=t.value;else S.f[t.id]=t.value;if(t.type==='search')render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)close();if(e.key==='Tab'&&S.sheet){const f=[...app.querySelectorAll('.sheet button,.sheet input,.sheet textarea')],a=document.activeElement;if(!e.shiftKey&&a===f.at(-1)){e.preventDefault();f[0].focus()}if(e.shiftKey&&(a===f[0]||a.className==='sheet')){e.preventDefault();f.at(-1).focus()}}});
+const hover=e=>{const c=e.target.closest?.('[data-chart]');if(!c){if(S.hov!=null&&e.pointerType==='mouse'){S.hov=null;render()}return}const x=[...c.children],k=x.findIndex(i=>e.clientX<=i.getBoundingClientRect().right);const n=k<0?x.length-1:k;if(n!==S.hov){S.hov=n;render()}};
+document.addEventListener('pointermove',hover);document.addEventListener('pointerdown',hover);
+addEventListener('hashchange',route);const ro=new ResizeObserver(()=>{if((app.clientWidth>=860)!==wide)render()});ro.observe(app);
+const keep=()=>({plat:S.plat,agent:S.agent,tags:S.tags,o:S.o});window.claude?.hot?.snapshot?.(keep);
+const start=d=>{Object.assign(S,d);route()};window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
