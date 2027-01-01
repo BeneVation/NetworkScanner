@@ -34,6 +34,11 @@ public partial class MainView : UserControl
         {
             top.BackRequested -= OnBack;
         }
+
+        // When the app is left and started again, Android creates a new view for the same model and drops this one.
+        // It must let go of the model. Otherwise it reacts to every change while the garbage collector takes it apart,
+        // and Avalonia fails with "Collection listener not registered".
+        DataContext = null;
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)

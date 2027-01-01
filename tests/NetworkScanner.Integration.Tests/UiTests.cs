@@ -133,6 +133,13 @@ public class UiTests
             Assert.Equal(Network, model.Network);
             Assert.Equal(10, model.Devices.Count);
 
+            // Android creates a new view when the app is started again. The old one must not stay connected to the model.
+            window.Content = null;
+            Assert.Null(view.DataContext);
+            window.Content = new MainView { DataContext = model };
+            Shot("p-second-view");
+            Assert.Contains(window.GetVisualDescendants().OfType<PageView>(), p => p.DataContext == model.List);
+
             Assert.Empty(problems);
             window.Close();
             model.Dispose();
